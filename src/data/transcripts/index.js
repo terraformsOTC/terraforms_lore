@@ -10,6 +10,7 @@ import hivemind from './hivemind-june-2024.json';
 import netSociety from './net-society-ep21.json';
 import may2026 from './twitter-spaces-may-2026.json';
 import may23_2026 from './twitter-spaces-may-23-2026.json';
+import modularSummit2024 from './modular-summit-july-2024.json';
 
 // Audio availability per transcript, keyed by slug. Kept HERE (never in the
 // generated JSON) so re-running scripts/normalize-transcripts.mjs can't clobber
@@ -40,12 +41,17 @@ const audioBySlug = {
     sizeLabel: '111 MB',
     durationLabel: '3h 50m',
   },
+  // 113's Modular Summit talk (12 July 2024): the day's livestream on Celestia's channel. James has the talk's own
+  // MP3 (vault Assets); upload it to R2 as 113-modular-summit-july-2024.mp3 to switch this to an mp3 player.
+  'modular-summit-july-2024': {
+    external: { label: 'youtube.com (Modular Summit livestream)', url: 'https://www.youtube.com/watch?v=EJi2i-WqaT0' },
+  },
 };
 
 const withAudio = (t) => ({ ...t, audio: audioBySlug[t.slug] || null });
 
 // Ordered oldest → newest to match the 113isms index.
-export const transcripts = [hivemind, netSociety, may2026, may23_2026]
+export const transcripts = [hivemind, modularSummit2024, netSociety, may2026, may23_2026]
   .map(withAudio)
   .sort((a, b) => a.dateSort.localeCompare(b.dateSort));
 

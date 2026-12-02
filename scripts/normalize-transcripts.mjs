@@ -17,7 +17,8 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.join(__dirname, '..', 'src', 'data', 'transcripts');
 
-const VAULT = '/Users/jameseddington/Documents/Obsidian Vault/Assets';
+// The MacBook's vault; on the mini run with VAULT_ASSETS=/Users/oasis/Vault/Assets (the same files, synced).
+const VAULT = process.env.VAULT_ASSETS || '/Users/jameseddington/Documents/Obsidian Vault/Assets';
 const SRC = {
   hivemind: path.join(VAULT, '113Hivemind_transcript_June2024.md'),
   netSociety: path.join(
@@ -32,6 +33,10 @@ const SRC = {
   // then assembled/de-looped into a single prose blob — no diarization, so it
   // is parsed like Hivemind (one speaker: null stream reflowed to paragraphs).
   may23_2026: path.join(VAULT, '113spacesMay23_2026.txt'),
+  // 113's Modular Summit talk, 12 July 2024 (James, 2026-12-02). Auto-transcribed on the mini (mlx-whisper
+  // large-v3 in 25 s pieces with a vocabulary prompt, checked word for word against a plain run; ~/ops/whisper).
+  // One speaker, so parsed like Hivemind; its # lines (title, provenance) are skipped.
+  modularSummit2024: path.join(VAULT, '113 Modular Summit July 2024 - After NFTs Network Art and the Third Era transcript.txt'),
 };
 
 // ---------------------------------------------------------------------------
@@ -350,6 +355,19 @@ const transcripts = [
       'real models worth stealing from.',
     // Undiarized prose (no speaker labels): parsed like Hivemind.
     turns: parseHivemind(fs.readFileSync(SRC.may23_2026, 'utf8')),
+  },
+  {
+    slug: 'modular-summit-july-2024',
+    title: 'After NFTs: Network Art & the Third Era',
+    kind: 'Talk · Modular Summit',
+    date: 'July 12, 2024',
+    dateSort: '2024-07-12',
+    source: { label: 'Modular Summit day 2 livestream (Canvas Stage)', url: 'https://www.youtube.com/watch?v=EJi2i-WqaT0' },
+    blurb:
+      'A 20-minute “chaos talk”: the internet as the art city, Bitcoin to Ethereum to a third ' +
+      'era of art supplies (rollups, ZK, art chains), Ethereum as a cultural settlement layer, ' +
+      'and why a computing artist finally has a place to work.',
+    turns: parseHivemind(fs.readFileSync(SRC.modularSummit2024, 'utf8')),
   },
 ];
 
