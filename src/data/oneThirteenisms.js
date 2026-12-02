@@ -17,6 +17,15 @@
 
 export const quoteGroups = [
   {
+    source: 'modular summit talk · jul 2024',
+    transcript: 'modular-summit-july-2024',
+    items: [
+      { type: 'quote', text: "The first time in human history, there's a computer that's running in public, and anyone can read from it or pay to write to it." },
+      { type: 'quote', text: "The medium of computing is foremost systems. It's not pictures, it's not audio and video." },
+      { type: 'quote', text: "Computing art now has a market. There's a place for computer artists now" },
+    ],
+  },
+  {
     source: 'net society · ep 21 · 2025',
     transcript: 'net-society-ep21',
     items: [
