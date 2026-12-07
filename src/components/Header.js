@@ -9,10 +9,14 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const containerRef = useRef(null);
 
+  const onDreams = pathname.startsWith('/dreams');
   const navItems = [
-    onBiomes
-      ? { label: '[zones]', href: '/' }
-      : { label: '[biomes]', href: '/biomes' },
+    ...(onDreams
+      ? [{ label: '[zones]', href: '/' }, { label: '[biomes]', href: '/biomes' }]
+      : [
+          onBiomes ? { label: '[zones]', href: '/' } : { label: '[biomes]', href: '/biomes' },
+          { label: '[dreams]', href: '/dreams' },
+        ]),
     { label: '[estimator ↗]', href: 'https://terraformestimator.xyz', external: true },
     { label: '[mandala tool ↗]', href: 'https://terraformmandala.xyz', external: true },
     { label: '[tf explorer ↗]', href: 'https://terraformexplorer.xyz', external: true },
