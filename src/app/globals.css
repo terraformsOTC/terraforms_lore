@@ -41,6 +41,8 @@ body {
 
 a { color: var(--text-primary); text-decoration: none; }
 a:hover { opacity: 0.7; }
+/* A dream card plays its render while hovered, so it keeps full strength. */
+a.dream-card:hover { opacity: 1; }
 
 /* Buttons */
 .btn-primary {
