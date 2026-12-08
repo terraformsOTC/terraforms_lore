@@ -4,7 +4,12 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import DreamFrame from '@/components/DreamFrame';
 import HeightmapGrid from '@/components/HeightmapGrid';
-import { dreams, dreamerName, dreamDate, shortAddress, zoneHref, biomeHref } from '@/data/dreamsUtil';
+import DreamFacts from '@/components/DreamFacts';
+import { dreams, dreamerName, dreamDate } from '@/data/dreamsUtil';
+import { dreamLive } from '@/lib/dreamLive';
+
+// "On the parcel now" is read from chain; refresh it every ten minutes.
+export const revalidate = 600;
 
 export function generateStaticParams() {
   return dreams.map((d) => ({ slug: d.slug }));
@@ -21,17 +26,6 @@ export async function generateMetadata({ params }) {
   };
 }
 
-const ext = { target: '_blank', rel: 'noopener noreferrer' };
-
-function Row({ label, children }) {
-  return (
-    <div className="flex justify-between items-center gap-4 py-3 border-bottom">
-      <span className="text-xs dim-55">{label}</span>
-      <span className="text-xs dim-80 text-right">{children}</span>
-    </div>
-  );
-}
-
 export default async function DreamPage({ params }) {
   const { slug } = await params;
   const i = dreams.findIndex((d) => d.slug === slug);
@@ -39,8 +33,7 @@ export default async function DreamPage({ params }) {
   const d = dreams[i];
   const prev = dreams[i - 1];
   const next = dreams[i + 1];
-  const zone = zoneHref(d.zone);
-  const biome = biomeHref(d.biome);
+  const live = await dreamLive(d);
 
   return (
     <div className="content-wrapper">
@@ -55,26 +48,7 @@ export default async function DreamPage({ params }) {
             <DreamFrame dream={d} eager />
           </div>
           <div>
-            <div className="border-top">
-              <Row label="parcel">
-                <a href={`https://www.terraformestimator.xyz/?token=${d.tokenId}`} {...ext}>#{d.tokenId} ↗</a>
-              </Row>
-              <Row label="zone">{zone ? <Link href={zone}>{d.zone}</Link> : d.zone}</Row>
-              <Row label="biome">{biome ? <Link href={biome}>{d.biome}</Link> : d.biome}</Row>
-              <Row label="level">{d.level}</Row>
-              <Row label="chroma">{d.chroma}</Row>
-              {d.origin && <Row label="origin">yes</Row>}
-              <Row label="dreamer">
-                <a href={`https://terraformexplorer.xyz/dreamers/${d.dreamer}`} {...ext} title={d.dreamer}>{dreamerName(d)} ↗</a>
-              </Row>
-              <Row label="dreamt">{dreamDate(d.time, true)}</Row>
-              <Row label="block">
-                <a href={`https://etherscan.io/block/${d.block}`} {...ext}>{d.block.toLocaleString('en-US')} ↗</a>
-              </Row>
-              <Row label="transaction">
-                <a href={`https://etherscan.io/tx/${d.tx}`} {...ext}>{shortAddress(d.tx)} ↗</a>
-              </Row>
-            </div>
+            <DreamFacts dream={d} live={live} />
           </div>
         </div>
 

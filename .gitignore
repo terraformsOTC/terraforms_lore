@@ -24,3 +24,4 @@ out/
 
 # Claude Code per-machine permission allowlist (local only)
 .claude/settings.local.json
+.dream-frames/
