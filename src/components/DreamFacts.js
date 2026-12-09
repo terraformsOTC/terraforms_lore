@@ -36,6 +36,7 @@ export default function DreamFacts({ dream: d, live }) {
       <Row label="level">{d.level}</Row>
       <Row label="chroma">{d.chroma}</Row>
       {d.origin && <Row label="origin">yes</Row>}
+      {d.renderer && <Row label="renderer then">{d.renderer}</Row>}
       {live && <Row label="on the parcel now">{LIVE[live]}</Row>}
       <Row label="block">
         <a href={`https://etherscan.io/block/${d.block}`} {...ext}>{d.block.toLocaleString('en-US')} ↗</a>

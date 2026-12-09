@@ -29,8 +29,8 @@ export default async function DreamsPage() {
         <h1 className="text-3xl mb-2">notable dreams</h1>
         <p className="text-sm mb-12 dim-55" style={{ lineHeight: '1.6', maxWidth: '70ch' }}>
           A dream is a heightmap a parcel's owner, or the dreamer they appoint, commits on-chain. Each one here is drawn
-          from its own transaction, on the parcel it was dreamt on, so it shows even if that parcel has
-          been dreamt over since.
+          as its parcel showed it when the dream went in, by the renderer the parcel used then, so it shows even if
+          the parcel has been dreamt over since.
         </p>
 
         <section className="mb-16">
