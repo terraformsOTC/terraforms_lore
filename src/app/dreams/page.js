@@ -6,6 +6,7 @@ import DreamFacts from '@/components/DreamFacts';
 import DreamCard from '@/components/DreamCard';
 import { dreams, dreamerName, dreamDate } from '@/data/dreamsUtil';
 import { dreamLive } from '@/lib/dreamLive';
+import { renderWithLinks } from '@/components/linkText';
 
 export const metadata = {
   title: 'Notable dreams — Terraform Lore',
@@ -42,6 +43,9 @@ export default async function DreamsPage() {
               <h3 className="text-2xl mb-6">
                 <Link href={`/dreams/${shown.slug}`} style={{ color: 'inherit' }}>{shown.title}</Link>
               </h3>
+              {shown.note && (
+                <p className="text-sm mb-6 dim-80" style={{ lineHeight: '1.7', whiteSpace: 'pre-line', maxWidth: '60ch' }}>{renderWithLinks(shown.note)}</p>
+              )}
               <DreamFacts dream={shown} live={live} />
               <Link href={`/dreams/${shown.slug}`} className="inline-block text-xs mt-5 dim-55">heightmap and the parcel today →</Link>
             </div>
@@ -49,7 +53,7 @@ export default async function DreamsPage() {
         </section>
 
         <section className="mb-20">
-          <h2 className="text-sm mb-4 dim-55">more notable dreams</h2>
+          <h2 className="text-sm mb-4 dim-55">other notable dreams</h2>
           <div className="grid-border" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}>
             {others.map((d) => (
               <DreamCard key={d.slug} slug={d.slug} tokenId={d.tokenId} title={d.title} date={dreamDate(d.time)} dreamer={dreamerName(d)} />

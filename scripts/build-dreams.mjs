@@ -37,20 +37,29 @@ const SEL = {
 };
 
 // The gallery, in no particular order (the page sorts by date). James's ten reference
-// dreams (2026-11-18), the Eye of Horus the mandala site's glyph copies, and 113's.
+// dreams (2026-11-18), the Eye of Horus the mandala site's glyph copies, 113's, and
+// #7463's wheel, the mandala that inspired the mandala tool (2026-12-09). A `note` is
+// ours too, shown under the title; [text](url) makes a link.
 const DREAMS = [
   { tx: '0x7f21b9224c4d80807dd5bdafe2d1e6fd615633968c9859d612ad7e858045085a', title: 'Eye of Horus' },
-  { tx: '0x8711b96d3f31055dead04c94ae8874f4cf1aa36fc0651aff54cb02f5bfca8186', title: '2022' },
+  { tx: '0x8711b96d3f31055dead04c94ae8874f4cf1aa36fc0651aff54cb02f5bfca8186', title: '2022',
+    note: "Someone, somewhere decided to mark the new year on their parcel. There's something intimate and very human about this gesture." },
   { tx: '0x90360e3e6658b650d162181b38ea03ed1577633fa6b7d0cf9f688c7322fea5e0', title: 'Mathcastles logo' },
   { tx: '0xbd92da93af507204e12f4a4651c977aff864d231039656d0743dcf946d8782c6', title: 'HyperCastle' },
-  { tx: '0x2b633c27dedcd9e65d9abfc836b75ef455c623065be854db30415969e990f733', title: "113's dream" },
+  // v2 was registered at 00:21:23 UTC on 2023-12-24 (block 18852041); 113 moved #5120 and
+  // #2 onto it at 00:21:47 (the first switch) and #5867 at 01:57:47 in a batch of 118.
+  { tx: '0x2b633c27dedcd9e65d9abfc836b75ef455c623065be854db30415969e990f733', title: "113's dream",
+    note: "113's own dream, committed on 22 December 2023, a day and a half before the v2 renderer went live. On launch night 113 moved the first parcels onto v2, 24 seconds after it went live, and moved this one an hour and a half later." },
   { tx: '0x1b5294b76fd5a69f0b2bcc915f2de3ed2ae87631b6e329249af6ad9859473927', title: 'Flower' },
   { tx: '0x97f516f42b5740abea2ace3a4c6ffe498ca57fda053ebfb808f7ce55ccfcec47', title: 'Sunflower' },
   { tx: '0xf1fa73d670c12f2e3e66782d4f91833e0fcd9a03b5c83dc986eb5f887328284e', title: 'The Great Wave' },
   { tx: '0x4ffb4f73e27f69548debee2e194329fab09ed6bd6a4122987f0aa6c3dada681e', title: 'Pi' },
   { tx: '0xad04941f5d5234576ec09350c6b70adc823d79aa8423ed866f9a291d3cb1cda5', title: 'King' },
   { tx: '0xccba54f1105dccf0892197cb3c61d4004758c28013041a55a46f4a8e5b63d08d', title: 'Globe' },
-  { tx: '0xd6e914edd745a346fb866b0a8ddf1f8aab6a999bf3702d8ed58600620d0c5fc4', title: 'Cat' },
+  { tx: '0xd6e914edd745a346fb866b0a8ddf1f8aab6a999bf3702d8ed58600620d0c5fc4', title: 'Tigerbob',
+    note: 'Tigerbob, the tiger head at the centre of Gossamer Rozen\'s "artist-founded, artist-led fine art, fashion, and character brand", dreamt by the artist. [More at tigerbob.global](https://tigerbob.global/about).' },
+  { tx: '0x15c451ed41ba9d09d68355b41c9910afdaef24287e88174fcd8401110dcdf3a5', title: 'Wheel mandala',
+    note: 'The mandala dream that inspired the [mandala tool](https://terraformmandala.xyz). Its wheel ring style follows this dream.' },
 ];
 
 async function rpc(method, params) {
@@ -108,7 +117,7 @@ const seedHex = await call(TERRAFORMS, SEL.seed);
 const out = [];
 fs.mkdirSync(path.join(ROOT, 'public/dreams'), { recursive: true });
 
-for (const { tx: hash, title } of DREAMS) {
+for (const { tx: hash, title, note } of DREAMS) {
   const tx = await rpc('eth_getTransactionByHash', [hash]);
   const rc = await rpc('eth_getTransactionReceipt', [hash]);
   const blk = await rpc('eth_getBlockByNumber', [tx.blockNumber, false]);
@@ -142,6 +151,7 @@ for (const { tx: hash, title } of DREAMS) {
   out.push({
     slug: String(tokenId),
     title,
+    ...(note ? { note } : {}),
     tokenId,
     tx: hash,
     block: Number(BigInt(tx.blockNumber)),
