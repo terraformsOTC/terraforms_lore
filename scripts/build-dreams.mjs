@@ -5,12 +5,16 @@
 // For each commitDreamToCanvas transaction in DREAMS it reads the calldata (the parcel
 // and its 32x32 heightmap, decimal, two rows per uint256), the block time, the
 // dreamer and their ENS name (reverse record, forward-checked by ENS's ReverseRecords
-// contract), and the parcel's fixed traits from its tokenURI. Then it asks the v2
-// renderer to draw that heightmap on that parcel — the same eth_call the mandala site
-// uses for its previews — so the gallery shows the dream even after the parcel is
-// re-dreamt or returned to daydream.
+// contract), and the parcel's traits from its tokenURI. The render is the parcel as it
+// looked when the dream went in (James, 2026-12-09: "represented as they would have
+// appeared at the time they were dreamt"): Terraforms' own tokenHTML(tokenId), called
+// at the dream's block, so it is drawn by the renderer the parcel used then (v0 for
+// every dream before 2023-12-24), with that renderer's code and antenna state as they
+// were. The build then finds which renderer that was: the one whose tokenHTML, given
+// this dream's heightmap, returns the same page. That also proves the parcel still held
+// this dream at the end of its block. Old blocks need an archive node.
 //
-// Writes src/data/dreams.json and public/dreams/<tokenId>.html. No RPC at request time.
+// Writes src/data/dreams.json and public/dreams/<slug>.html. No RPC at request time.
 // Titles are ours (what's drawn); everything else comes from chain.
 
 import fs from 'node:fs';
@@ -19,16 +23,18 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
-// Old blocks need an archive node; publicnode prunes before 15.5M.
-const RPCS = (process.env.RPC_URLS || 'https://eth.drpc.org,https://eth-pokt.nodies.app').split(',');
+// Calls at old blocks need an archive node: publicnode refuses them without a token, and
+// nodies rate-limits, so it comes last.
+const RPCS = (process.env.RPC_URLS || 'https://eth.drpc.org,https://1rpc.io/eth,https://eth-pokt.nodies.app').split(',');
 
 const TERRAFORMS = '0x4e1f41613c9084fdb9e34e11fae9412427480e56';
-const V2_RENDERER = '0x8af860c8f157f4e3b6a54913bfa6bb96ab2605c2';
 const ENS_REVERSE_RECORDS = '0x3671ae578e63fdf66ad4f3e12cc0c0d71ac7510c';
 
 const SEL = {
   commitDreamToCanvas: '502f260c', // commitDreamToCanvas(uint256,uint256[16])
-  tokenHTML: '2907c2c4',           // tokenHTML(uint256,uint256,uint256,uint256,uint256[])
+  tokenHTML: '2907c2c4',           // tokenHTML(uint256,uint256,uint256,uint256,uint256[]) on a renderer
+  tokenHTMLOf: 'b79bebaf',         // tokenHTML(uint256) on Terraforms
+  tokenURIAddresses: '73e687a8',   // tokenURIAddresses(uint256): the renderers, in the order added
   tokenToPlacement: 'ab2f711e',    // tokenToPlacement(uint256)
   tokenToStatus: '6f705c08',       // tokenToStatus(uint256)
   seed: '7d94792a',                // seed()
@@ -40,6 +46,9 @@ const SEL = {
 // dreams (2026-11-18), the Eye of Horus the mandala site's glyph copies, 113's, and
 // #7463's wheel, the mandala that inspired the mandala tool (2026-12-09). A `note` is
 // ours too, shown under the title; [text](url) makes a link.
+// tokenURIAddresses: v0 at mint; v1 and v2 added 2023-12-24 00:20:23 and 00:21:23 UTC.
+const RENDERER_NAMES = ['v0', 'v1', 'v2'];
+
 const DREAMS = [
   { tx: '0x7f21b9224c4d80807dd5bdafe2d1e6fd615633968c9859d612ad7e858045085a', title: 'Eye of Horus' },
   { tx: '0x8711b96d3f31055dead04c94ae8874f4cf1aa36fc0651aff54cb02f5bfca8186', title: '2022',
@@ -62,12 +71,12 @@ const DREAMS = [
     note: "The mandala tool's wheel ring style follows this dream." },
   // Added 2026-12-09 from a scan of every dream (James: "include them along with the
   // explanation"), plus three he remembered: the Mona Lisa on a Kairo biome-0 parcel,
-  // Nikola Tesla on a Mt Zuka parcel and the mandala on an Angel parcel.
+  // a CryptoPunk on a Mt Zuka parcel and the mandala on an Angel parcel.
   { tx: '0xb54abe86603a8ae3ac4d59fef6892e327d83c46c8d2e80d566f2ce14d58e87c4', title: 'Mandala',
     note: "The mandala that inspired the [mandala tool](https://terraformmandala.xyz), symmetric eight ways like the tool's classic pattern. Its dreamer also dreamt the Flower on #6454." },
   { tx: '0x5ed216d9c34da49b949b688105bd85943e15351af464668bd705ea325908bc4d', title: 'Mona Lisa',
     note: 'The Mona Lisa, on a Kairo biome 0 parcel, two days after the reveal. Twenty-six minutes later the same wallet dreamt the Rickroll onto #5041.' },
-  { tx: '0x78275ff77541edeefaaf7bba95df75a5da133a70d4c9405dc9281c0a639bbf63', title: 'Nikola Tesla' },
+  { tx: '0x78275ff77541edeefaaf7bba95df75a5da133a70d4c9405dc9281c0a639bbf63', title: 'CryptoPunk' },
   { tx: '0x7fc77cb496e56369f70e50e1e75e5d78642c968a168ea38c849396b9161e4364', title: 'The first dream',
     note: 'The first dream ever committed: the first Terraformed event on chain, on reveal day. The same heightmap was dreamt 14 times, on 13 parcels.' },
   { tx: '0x9328a4b8ebec15ca0f6c75bec83b08308863c6617f826844d6439f57d10bdb8d', title: 'Never gonna give you up',
@@ -176,20 +185,28 @@ for (const { tx: hash, title, note, slug: givenSlug } of DREAMS) {
     rows.push(s.slice(0, 32), s.slice(32));
   }
 
-  const placement = await call(TERRAFORMS, SEL.tokenToPlacement + word(tokenId));
-  const status = Number(BigInt(await call(TERRAFORMS, SEL.tokenToStatus + word(tokenId))));
+  // Everything below is read at the dream's block: the parcel as it was then.
+  const at = tx.blockNumber;
+  const callAt = (to, data) => rpc('eth_call', [{ to, data: '0x' + data }, at]);
+  const html = decodeString(await callAt(TERRAFORMS, SEL.tokenHTMLOf + word(tokenId)));
+  const placement = await callAt(TERRAFORMS, SEL.tokenToPlacement + word(tokenId));
+  const status = Number(BigInt(await callAt(TERRAFORMS, SEL.tokenToStatus + word(tokenId))));
   const origin = status === 3 || status === 4;
-  // Draw it as committed: Terraformed (2), or for an origin parcel, Origin terraformed (4).
-  const renderStatus = origin ? 4 : 2;
   const canvas = words.slice(1);
-  const htmlData = SEL.tokenHTML + word(renderStatus) + placement.slice(2) + seedHex.slice(2) + word(0)
+  const args = word(status) + placement.slice(2) + seedHex.slice(2) + word(0)
     + word(5 * 32) + word(16) + canvas.map(word).join('');
-  const html = decodeString(await call(V2_RENDERER, htmlData));
+  let renderer = null;
+  for (let i = 0; renderer == null; i++) {
+    let addr;
+    try { addr = '0x' + (await callAt(TERRAFORMS, SEL.tokenURIAddresses + word(i))).slice(26); } catch { break; }
+    if (decodeString(await callAt(addr, SEL.tokenHTML + args)) === html) renderer = RENDERER_NAMES[i] ?? `renderer ${i}`;
+  }
+  if (!renderer) throw new Error(`${hash}: no renderer draws this heightmap as #${tokenId} showed at block ${Number(BigInt(at))}`);
   // A second dream on one parcel takes its own slug, which names its files too.
   const slug = givenSlug || String(tokenId);
   fs.writeFileSync(path.join(ROOT, 'public/dreams', `${slug}.html`), html);
 
-  const traits = parseTokenURI(decodeString(await call(TERRAFORMS, SEL.tokenURI + word(tokenId))));
+  const traits = parseTokenURI(decodeString(await callAt(TERRAFORMS, SEL.tokenURI + word(tokenId))));
   const dreamer = tx.from.toLowerCase();
   out.push({
     slug,
@@ -206,9 +223,10 @@ for (const { tx: hash, title, note, slug: givenSlug } of DREAMS) {
     level: traits.Level != null ? Number(traits.Level) : null,
     chroma: traits.Chroma ?? null,
     origin,
+    renderer,
     rows,
   });
-  console.log(tokenId, title, out.at(-1).time.slice(0, 10), out.at(-1).ens || dreamer, `${(html.length / 1024).toFixed(0)} KB`);
+  console.log(tokenId, title, renderer, out.at(-1).time.slice(0, 10), out.at(-1).ens || dreamer, `${(html.length / 1024).toFixed(0)} KB`);
 }
 
 out.sort((a, b) => a.time.localeCompare(b.time));
