@@ -59,7 +59,39 @@ const DREAMS = [
   { tx: '0xd6e914edd745a346fb866b0a8ddf1f8aab6a999bf3702d8ed58600620d0c5fc4', title: 'Tigerbob',
     note: 'Tigerbob, the tiger head at the centre of Gossamer Rozen\'s "artist-founded, artist-led fine art, fashion, and character brand", dreamt by the artist. [More at tigerbob.global](https://tigerbob.global/about).' },
   { tx: '0x15c451ed41ba9d09d68355b41c9910afdaef24287e88174fcd8401110dcdf3a5', title: 'Wheel mandala',
-    note: 'The mandala dream that inspired the [mandala tool](https://terraformmandala.xyz). Its wheel ring style follows this dream.' },
+    note: "The mandala tool's wheel ring style follows this dream." },
+  // Added 2026-12-09 from a scan of every dream (James: "include them along with the
+  // explanation"), plus three he remembered: the Mona Lisa on a Kairo biome-0 parcel,
+  // Nikola Tesla on a Mt Zuka parcel and the mandala on an Angel parcel.
+  { tx: '0xb54abe86603a8ae3ac4d59fef6892e327d83c46c8d2e80d566f2ce14d58e87c4', title: 'Mandala',
+    note: "The mandala that inspired the [mandala tool](https://terraformmandala.xyz), symmetric eight ways like the tool's classic pattern. Its dreamer also dreamt the Flower on #6454." },
+  { tx: '0x5ed216d9c34da49b949b688105bd85943e15351af464668bd705ea325908bc4d', title: 'Mona Lisa',
+    note: 'The Mona Lisa, on a Kairo biome 0 parcel, two days after the reveal. Twenty-six minutes later the same wallet dreamt the Rickroll onto #5041.' },
+  { tx: '0x78275ff77541edeefaaf7bba95df75a5da133a70d4c9405dc9281c0a639bbf63', title: 'Nikola Tesla' },
+  { tx: '0x7fc77cb496e56369f70e50e1e75e5d78642c968a168ea38c849396b9161e4364', title: 'The first dream',
+    note: 'The first dream ever committed: the first Terraformed event on chain, on reveal day. The same heightmap was dreamt 14 times, on 13 parcels.' },
+  { tx: '0x9328a4b8ebec15ca0f6c75bec83b08308863c6617f826844d6439f57d10bdb8d', title: 'Never gonna give you up',
+    note: 'The earliest joke among the dreams, two days after the reveal. Its dreamer had put the Mona Lisa on #295 twenty-six minutes before.' },
+  { tx: '0x88450a48341d8d288cbf16c97b2bcaeb84a00879551184759ab73377c12b8784', title: 'Marilyn',
+    note: "Warhol's Marilyn, two days after the reveal. An hour later the same wallet dreamt his Campbell's soup can onto #616." },
+  { tx: '0x0b84af6fba7d90f405ad4ca5fa784175adb5918ca24360d5b0570156562c9393', title: "Campbell's soup can",
+    note: "Warhol's soup can, dreamt an hour after the same wallet dreamt his Marilyn onto #681." },
+  { tx: '0x889ed9e8856aaa341928aba27248bebb88ac8bd0e7b22d2ff0317c18f2af3029', title: 'The Scream',
+    note: 'The most-copied picture among all the dreams: dreamt onto 17 parcels by 3 wallets.' },
+  { tx: '0x045cce789643c8ddc5159dc6e7e9ef23c97987fddef95fd98f171cee7cdfce28', title: 'RIP DEVS', slug: '6298-rip-devs',
+    note: 'The same wallet\'s fourth dream on this parcel in two months, after a Tesla logo, a bird and "2022" on New Year\'s Eve.' },
+  { tx: '0xedf36ec70f253d289f91c064ebbb9b58d6643515d930e27be19831967d94e2fe', title: 'Everything is not fine',
+    note: 'By the wallet that marked the new year on #6298 and later dreamt RIP DEVS there. Read together, its dreams are something like a diary.' },
+  { tx: '0xcd1833338eacd7f61fd34716d52f38de7d684b1990b51aaf72a43392e3be8a75', title: '1',
+    note: "Terraforms' first birthday, marked on the day. The collection launched on 17 December 2021." },
+  { tx: '0x746f5089ab95f962f433a87006bb129ded11ad7642e3ac79dc65a094f62edcc3', title: 'Two faces',
+    note: 'A line drawing of two faces, by the wallet that marked the new year on #6298.' },
+  { tx: '0x38fe99969a0cd08ed6dd12c0eb56cef3f6c6db7c1611e2fb1dd1aef731a3ad7d', title: 'First dream on v2',
+    note: 'The first dream committed on a parcel already on the v2 renderer, almost eight hours after v2 went live.' },
+  { tx: '0xda02d2a95d1039da43c5f5ad5c2396c77d7779e78072cd8ee8d481b98d49fb56', title: 'Portrait',
+    note: 'One of the most detailed drawings among all the dreams, by the wallet that dreamt the Flower on #6454 and the mandala on #7999.' },
+  { tx: '0x4b57fc56eaf6ffc3bc8f7e01b15d9e3d9824f255c7f4185fbf87d921aaa017d9', title: 'Rorschach',
+    note: "An inkblot mirrored like a Rorschach card, by the Flower's dreamer." },
 ];
 
 async function rpc(method, params) {
@@ -108,8 +140,17 @@ function parseTokenURI(uri) {
   else throw new Error('unexpected tokenURI ' + uri.slice(0, 40));
   // TokenURI v2 breaks its JSON from 2026-12-17 19:04 UTC (a bad year number); read
   // the attributes array on its own so this keeps working.
-  const m = json.match(/"attributes"\s*:\s*(\[[\s\S]*?\])/);
-  const attrs = JSON.parse(m[1]);
+  // Match the array's own closing bracket: zone names like "[BOSS]" hold brackets too.
+  const start = json.indexOf('[', json.indexOf('"attributes"'));
+  let depth = 0, inString = false, end = -1;
+  for (let i = start; i < json.length && end < 0; i++) {
+    const c = json[i];
+    if (inString) { if (c === '\\') i++; else if (c === '"') inString = false; }
+    else if (c === '"') inString = true;
+    else if (c === '[') depth++;
+    else if (c === ']' && --depth === 0) end = i;
+  }
+  const attrs = JSON.parse(json.slice(start, end + 1));
   return Object.fromEntries(attrs.map((a) => [a.trait_type, a.value]));
 }
 
@@ -117,7 +158,7 @@ const seedHex = await call(TERRAFORMS, SEL.seed);
 const out = [];
 fs.mkdirSync(path.join(ROOT, 'public/dreams'), { recursive: true });
 
-for (const { tx: hash, title, note } of DREAMS) {
+for (const { tx: hash, title, note, slug: givenSlug } of DREAMS) {
   const tx = await rpc('eth_getTransactionByHash', [hash]);
   const rc = await rpc('eth_getTransactionReceipt', [hash]);
   const blk = await rpc('eth_getBlockByNumber', [tx.blockNumber, false]);
@@ -144,12 +185,14 @@ for (const { tx: hash, title, note } of DREAMS) {
   const htmlData = SEL.tokenHTML + word(renderStatus) + placement.slice(2) + seedHex.slice(2) + word(0)
     + word(5 * 32) + word(16) + canvas.map(word).join('');
   const html = decodeString(await call(V2_RENDERER, htmlData));
-  fs.writeFileSync(path.join(ROOT, 'public/dreams', `${tokenId}.html`), html);
+  // A second dream on one parcel takes its own slug, which names its files too.
+  const slug = givenSlug || String(tokenId);
+  fs.writeFileSync(path.join(ROOT, 'public/dreams', `${slug}.html`), html);
 
   const traits = parseTokenURI(decodeString(await call(TERRAFORMS, SEL.tokenURI + word(tokenId))));
   const dreamer = tx.from.toLowerCase();
   out.push({
-    slug: String(tokenId),
+    slug,
     title,
     ...(note ? { note } : {}),
     tokenId,
