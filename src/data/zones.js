@@ -30,7 +30,7 @@ export const zones = [
     reference: "Xerox Alto, 1973",
     referenceDetail: "Xerox Alto (1973)",
     description:
-      "The Alto zone references the highly influential early PC developed at Xerox PARC. The Alto pioneered many aspects of modern computing we take for granted today, including the graphical user interface (GUI), computer mouse, and Ethernet networking. Whilst the Alto itself was not a commercial success, it influenced many in Silicon Valley at the time. This included Steve Jobs, who after visiting PARC in 1979 integrated many of the Alto's ideas into the Lisa and Macintosh systems. Alto means 'high' in Spanish, and seeing this zone occupies the top 4 levels of the HyperCastle, that feels fitting.",
+      "The Alto zone references the highly influential early PC developed at Xerox PARC. The Alto pioneered many aspects of modern computing we take for granted today, including the graphical user interface (GUI), computer mouse, and Ethernet networking. Whilst the Alto itself was not a commercial success, it influenced many in Silicon Valley at the time. This included Steve Jobs, who after visiting PARC in 1979 integrated many of the Alto's ideas into the Lisa and Macintosh systems.\n\nAlto means 'high' in Spanish, and seeing this zone occupies the top 4 levels of the HyperCastle, that feels fitting.",
     referenceLink: 'https://en.wikipedia.org/wiki/Xerox_Alto',
     images: { zone: null, reference: '/images/alto-reference.webp' },
   },
