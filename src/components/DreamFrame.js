@@ -5,7 +5,7 @@ export default function DreamFrame({ dream, interactive = true, eager = false })
   return (
     <div className="bg-placeholder" style={{ position: 'relative', width: '100%', aspectRatio: '277 / 400' }}>
       <iframe
-        src={`/dreams/${dream.tokenId}.html`}
+        src={`/dreams/${dream.slug}.html`}
         title={`${dream.title}, dreamt on parcel #${dream.tokenId}`}
         loading={eager ? 'eager' : 'lazy'}
         scrolling="no"

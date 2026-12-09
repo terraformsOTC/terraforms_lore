@@ -21,10 +21,10 @@ export default function DreamCard({ slug, tokenId, title, date, dreamer }) {
       onBlur={() => setPlaying(false)}
     >
       <div className="bg-placeholder" style={{ position: 'relative', width: '100%', aspectRatio: '388 / 560' }}>
-        <img src={`/dreams/${tokenId}.webp`} alt={`${title}, dreamt on parcel #${tokenId}`} loading="lazy" decoding="async" style={fill} />
+        <img src={`/dreams/${slug}.webp`} alt={`${title}, dreamt on parcel #${tokenId}`} loading="lazy" decoding="async" style={fill} />
         {playing && (
           <iframe
-            src={`/dreams/${tokenId}.html`}
+            src={`/dreams/${slug}.html`}
             title={`${title}, playing`}
             scrolling="no"
             sandbox="allow-scripts"

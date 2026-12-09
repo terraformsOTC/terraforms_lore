@@ -93,7 +93,7 @@ if __name__ == '__main__':
     if len(sys.argv) < 2 or sys.argv[1] not in ('frames', 'pick'):
         sys.exit(__doc__)
     if sys.argv[1] == 'frames':
-        ids = sys.argv[2:] or [d['tokenId'] for d in json.loads((ROOT / 'src' / 'data' / 'dreams.json').read_text())]
+        ids = sys.argv[2:] or [d['slug'] for d in json.loads((ROOT / 'src' / 'data' / 'dreams.json').read_text())]
         frames(ids)
     else:
         pick(sys.argv[2:])
