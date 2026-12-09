@@ -7,6 +7,7 @@ import HeightmapGrid from '@/components/HeightmapGrid';
 import DreamFacts from '@/components/DreamFacts';
 import { dreams, dreamerName, dreamDate } from '@/data/dreamsUtil';
 import { dreamLive } from '@/lib/dreamLive';
+import { renderWithLinks } from '@/components/linkText';
 
 // "On the parcel now" is read from chain; refresh it every ten minutes.
 export const revalidate = 600;
@@ -41,7 +42,10 @@ export default async function DreamPage({ params }) {
       <main className="flex-1 px-6">
         <Link href="/dreams" className="text-xs dim-55">← notable dreams</Link>
         <h1 className="text-3xl mt-4 mb-2">{d.title}</h1>
-        <p className="text-sm mb-10 dim-55">dreamt on #{d.tokenId} · {dreamDate(d.time)}</p>
+        <p className={`text-sm dim-55 ${d.note ? 'mb-6' : 'mb-10'}`}>dreamt on #{d.tokenId} · {dreamDate(d.time)}</p>
+        {d.note && (
+          <p className="text-sm mb-10 dim-80" style={{ lineHeight: '1.7', whiteSpace: 'pre-line', maxWidth: '70ch' }}>{renderWithLinks(d.note)}</p>
+        )}
 
         <div className="grid gap-10 mb-12" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(277px, 1fr))', maxWidth: 960 }}>
           <div style={{ maxWidth: 360 }}>

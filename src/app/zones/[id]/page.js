@@ -6,32 +6,13 @@ import { ParcelAndReference, MetadataTable, ExternalLinks } from '@/components/D
 import HypercastleMap, { groupHypercastle, levelLabel } from '@/components/HypercastleMap';
 import { zones, CATEGORIES } from '@/data/zones';
 import { ZONE_PARCEL_IDS } from '@/data/parcelIds';
+import { renderWithLinks } from '@/components/linkText';
 
 function isLightColor(hex) {
   const r = parseInt(hex.slice(1, 3), 16);
   const g = parseInt(hex.slice(3, 5), 16);
   const b = parseInt(hex.slice(5, 7), 16);
   return (r * 299 + g * 587 + b * 114) / 1000 > 128;
-}
-
-// Minimal inline renderer for markdown-style [text](url) links in descriptions.
-function renderWithLinks(text) {
-  if (!text) return text;
-  const regex = /\[([^\]]+)\]\(([^)]+)\)/g;
-  const out = [];
-  let last = 0;
-  let m;
-  while ((m = regex.exec(text)) !== null) {
-    if (m.index > last) out.push(text.slice(last, m.index));
-    out.push(
-      <a key={m.index} href={m[2]} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', textUnderlineOffset: '2px' }}>
-        {m[1]}
-      </a>
-    );
-    last = regex.lastIndex;
-  }
-  if (last < text.length) out.push(text.slice(last));
-  return out;
 }
 
 // Zones with no known reference get a page too, so every zone can be linked
