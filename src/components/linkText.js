@@ -1,3 +1,5 @@
+import Link from 'next/link';
+
 // Minimal inline renderer for markdown-style [text](url) links in descriptions and notes.
 export function renderWithLinks(text) {
   if (!text) return text;
@@ -7,10 +9,18 @@ export function renderWithLinks(text) {
   let m;
   while ((m = regex.exec(text)) !== null) {
     if (m.index > last) out.push(text.slice(last, m.index));
+    const href = m[2];
+    const style = { textDecoration: 'underline', textUnderlineOffset: '2px' };
     out.push(
-      <a key={m.index} href={m[2]} target="_blank" rel="noopener noreferrer" style={{ textDecoration: 'underline', textUnderlineOffset: '2px' }}>
-        {m[1]}
-      </a>
+      href.startsWith('/') ? (
+        <Link key={m.index} href={href} style={style}>
+          {m[1]}
+        </Link>
+      ) : (
+        <a key={m.index} href={href} target="_blank" rel="noopener noreferrer" style={style}>
+          {m[1]}
+        </a>
+      )
     );
     last = regex.lastIndex;
   }
