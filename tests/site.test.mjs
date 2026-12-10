@@ -9,6 +9,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const require = createRequire(import.meta.url);
 
 const dreams = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/dreams.json'), 'utf8'));
+const { DREAM_CATEGORIES } = await import(path.join(ROOT, 'src/data/dreamCategories.js'));
 const { zones } = await import(path.join(ROOT, 'src/data/zones.js'));
 const { biomes, biomePages } = await import(path.join(ROOT, 'src/data/biomes.js'));
 const nextConfig = require(path.join(ROOT, 'next.config.js'));
@@ -46,7 +47,9 @@ test('every dream has matching HTML render, WebP poster, and matches next.config
     if (i > 0) {
       assert.ok(dreams[i - 1].time <= d.time, `dreams.json must stay sorted chronologically (${dreams[i - 1].slug} vs ${d.slug})`);
     }
+    assert.ok(d.category && DREAM_CATEGORIES[d.category], `${d.slug}: invalid or missing category ${JSON.stringify(d.category)}`);
   }
+  assert.ok(!slugs.has('616') && !slugs.has('295'), 'removed dreams #616 and #295 must stay absent');
 });
 
 test('zoneHref resolves every dream zone and known on-chain spelling variants', () => {
