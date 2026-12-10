@@ -1,6 +1,8 @@
 // Builds the notable-dreams gallery from chain (James, 2026-12-07: on-chain data only).
 //
-//   node scripts/build-dreams.mjs
+//   node scripts/build-dreams.mjs                # incremental: fetches only new/missing dreams
+//   node scripts/build-dreams.mjs --refresh      # re-fetches every dream from chain
+//   node scripts/build-dreams.mjs --only 6298    # re-fetches matching slug / tokenId / tx hash(es)
 //
 // For each commitDreamToCanvas transaction in DREAMS it reads the calldata (the parcel
 // and its 32x32 heightmap, decimal, two rows per uint256), the block time, the
@@ -103,20 +105,27 @@ const DREAMS = [
     note: "An inkblot mirrored like a Rorschach card, by the Flower's dreamer." },
 ];
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
 async function rpc(method, params) {
   let last;
-  for (const url of RPCS) {
-    try {
-      const r = await fetch(url, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
-      });
-      const j = await r.json();
-      if (j.error) throw new Error(`${url}: ${JSON.stringify(j.error)}`);
-      if (j.result == null) throw new Error(`${url}: null result for ${method}`);
-      return j.result;
-    } catch (e) { last = e; }
+  for (let round = 0; round < 3; round++) {
+    for (const url of RPCS) {
+      try {
+        const r = await fetch(url, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ jsonrpc: '2.0', id: 1, method, params }),
+          signal: AbortSignal.timeout(20_000),
+        });
+        if (!r.ok) throw new Error(`${url}: HTTP ${r.status}`);
+        const j = await r.json();
+        if (j.error) throw new Error(`${url}: ${JSON.stringify(j.error)}`);
+        if (j.result == null) throw new Error(`${url}: null result for ${method}`);
+        return j.result;
+      } catch (e) { last = e; }
+    }
+    if (round < 2) await sleep(1500 * (round + 1));
   }
   throw last;
 }
@@ -163,11 +172,48 @@ function parseTokenURI(uri) {
   return Object.fromEntries(attrs.map((a) => [a.trait_type, a.value]));
 }
 
-const seedHex = await call(TERRAFORMS, SEL.seed);
+const argv = process.argv.slice(2);
+const REFRESH = argv.includes('--refresh');
+const onlyIdx = argv.indexOf('--only');
+const ONLY = onlyIdx >= 0
+  ? new Set(argv.slice(onlyIdx + 1).filter((a) => !a.startsWith('--')).map((a) => a.toLowerCase()))
+  : null;
+
+const DREAMS_JSON = path.join(ROOT, 'src/data/dreams.json');
+const existingByTx = new Map();
+if (fs.existsSync(DREAMS_JSON)) {
+  for (const d of JSON.parse(fs.readFileSync(DREAMS_JSON, 'utf8'))) {
+    existingByTx.set(d.tx.toLowerCase(), d);
+  }
+}
+
+let seedHex = null;
+const getSeedHex = async () => (seedHex ??= await call(TERRAFORMS, SEL.seed));
 const out = [];
+let fetched = 0;
 fs.mkdirSync(path.join(ROOT, 'public/dreams'), { recursive: true });
 
 for (const { tx: hash, title, note, slug: givenSlug } of DREAMS) {
+  const prev = existingByTx.get(hash.toLowerCase());
+  const prevSlug = prev ? (givenSlug || String(prev.tokenId)) : null;
+  const htmlReady = prevSlug && fs.existsSync(path.join(ROOT, 'public/dreams', `${prevSlug}.html`));
+  const matchesOnly = !ONLY || ONLY.has(hash.toLowerCase()) || (prev && (
+    ONLY.has(String(prev.tokenId)) || ONLY.has(prev.slug.toLowerCase()) || ONLY.has(prevSlug.toLowerCase())
+  ));
+  const shouldFetch = REFRESH || !prev || !htmlReady || (ONLY && matchesOnly);
+
+  if (!shouldFetch) {
+    const entry = {
+      ...prev,
+      slug: prevSlug,
+      title,
+    };
+    if (note) entry.note = note;
+    else delete entry.note;
+    out.push(entry);
+    continue;
+  }
+
   const tx = await rpc('eth_getTransactionByHash', [hash]);
   const rc = await rpc('eth_getTransactionReceipt', [hash]);
   const blk = await rpc('eth_getBlockByNumber', [tx.blockNumber, false]);
@@ -193,7 +239,7 @@ for (const { tx: hash, title, note, slug: givenSlug } of DREAMS) {
   const status = Number(BigInt(await callAt(TERRAFORMS, SEL.tokenToStatus + word(tokenId))));
   const origin = status === 3 || status === 4;
   const canvas = words.slice(1);
-  const args = word(status) + placement.slice(2) + seedHex.slice(2) + word(0)
+  const args = word(status) + placement.slice(2) + (await getSeedHex()).slice(2) + word(0)
     + word(5 * 32) + word(16) + canvas.map(word).join('');
   let renderer = null;
   for (let i = 0; renderer == null; i++) {
@@ -204,6 +250,7 @@ for (const { tx: hash, title, note, slug: givenSlug } of DREAMS) {
   if (!renderer) throw new Error(`${hash}: no renderer draws this heightmap as #${tokenId} showed at block ${Number(BigInt(at))}`);
   // A second dream on one parcel takes its own slug, which names its files too.
   const slug = givenSlug || String(tokenId);
+  if (!/^[a-z0-9-]+$/.test(slug)) throw new Error(`${hash}: invalid slug ${JSON.stringify(slug)} (must match ^[a-z0-9-]+$)`);
   fs.writeFileSync(path.join(ROOT, 'public/dreams', `${slug}.html`), html);
 
   const traits = parseTokenURI(decodeString(await callAt(TERRAFORMS, SEL.tokenURI + word(tokenId))));
@@ -226,10 +273,13 @@ for (const { tx: hash, title, note, slug: givenSlug } of DREAMS) {
     renderer,
     rows,
   });
+  fetched++;
   console.log(tokenId, title, renderer, out.at(-1).time.slice(0, 10), out.at(-1).ens || dreamer, `${(html.length / 1024).toFixed(0)} KB`);
 }
 
 out.sort((a, b) => a.time.localeCompare(b.time));
 if (new Set(out.map((d) => d.slug)).size !== out.length) throw new Error('two dreams on one parcel: give them distinct slugs');
-fs.writeFileSync(path.join(ROOT, 'src/data/dreams.json'), JSON.stringify(out, null, 1) + '\n');
-console.log(`wrote ${out.length} dreams`);
+const tmp = DREAMS_JSON + '.tmp';
+fs.writeFileSync(tmp, JSON.stringify(out, null, 1) + '\n');
+fs.renameSync(tmp, DREAMS_JSON);
+console.log(`wrote ${out.length} dreams (${fetched} fetched from chain, ${out.length - fetched} reused)`);

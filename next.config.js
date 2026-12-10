@@ -26,7 +26,7 @@ const securityHeaders = [
   },
 ];
 
-// The notable dreams' renders (public/dreams/<id>.html, read from the v2 renderer by
+// The notable dreams' renders (public/dreams/<slug>.html, read from chain by
 // scripts/build-dreams.mjs) are self-contained: one inline script, one inline style,
 // data: fonts. Only this site may frame them, and they may load nothing. Listed after
 // the site-wide rule, so these values win for the same keys.
@@ -53,7 +53,7 @@ const nextConfig = {
         headers: securityHeaders,
       },
       {
-        source: '/dreams/:file(\\d+\\.html)',
+        source: '/dreams/:file([a-z0-9-]+\\.html)',
         headers: dreamRenderHeaders,
       },
     ];
