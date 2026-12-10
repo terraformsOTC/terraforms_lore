@@ -1,6 +1,6 @@
-// A dream drawn on its own parcel by the v2 renderer, from the HTML that
-// scripts/build-dreams.mjs read from chain. Sandboxed: scripts run, but the frame
-// has no access to this site.
+// A dream drawn on its own parcel by the renderer it used when dreamt, from the
+// HTML that scripts/build-dreams.mjs read from chain. Sandboxed: scripts run,
+// but the frame has no access to this site.
 export default function DreamFrame({ dream, interactive = true, eager = false }) {
   return (
     <div className="bg-placeholder" style={{ position: 'relative', width: '100%', aspectRatio: '277 / 400' }}>

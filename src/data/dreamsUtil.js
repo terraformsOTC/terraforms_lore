@@ -18,8 +18,13 @@ export function dreamDate(iso, withTime = false) {
   return `${date}, ${hh}:${mm} UTC`;
 }
 
+// Two on-chain zone names differ in spelling/casing from zones.js.
+const ZONE_ALIASES = { kippsun: 'kippsunn' };
+
 export const zoneHref = (name) => {
-  const z = zones.find((z) => z.name === name);
+  if (!name) return null;
+  const key = ZONE_ALIASES[name.toLowerCase()] || name.toLowerCase();
+  const z = zones.find((z) => z.name.toLowerCase() === key);
   return z ? `/zones/${z.id}` : null;
 };
 
