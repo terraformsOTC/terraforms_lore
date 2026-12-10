@@ -41,7 +41,18 @@ export default async function DreamPage({ params }) {
       <Header />
       <main className="flex-1 px-6">
         <Link href="/dreams" className="text-xs dim-55">← notable dreams</Link>
-        <h1 className="text-3xl mt-4 mb-2">{d.title}</h1>
+        <div className="flex items-center gap-3 flex-wrap mt-4 mb-2">
+          <h1 className="text-3xl">{d.title}</h1>
+          {d.selfReferential && (
+            <span
+              className="text-xs px-1 shrink-0"
+              style={{ color: '#34d399', border: '1px solid rgba(52, 211, 153, 0.45)' }}
+              title="References the zone of the parcel it was dreamt on"
+            >
+              self-referential
+            </span>
+          )}
+        </div>
         <p className={`text-sm dim-55 ${d.note ? 'mb-6' : 'mb-10'}`}>dreamt on #{d.tokenId} · {dreamDate(d.time)}</p>
         {d.note && (
           <p className="text-sm mb-10 dim-80" style={{ lineHeight: '1.7', whiteSpace: 'pre-line', maxWidth: '70ch' }}>{renderWithLinks(d.note)}</p>

@@ -1327,7 +1327,7 @@
  {
   "slug": "4661",
   "title": "Ness",
-  "note": "Ness from EarthBound (Mother 2), committed a month before the same wallet dreamt Link onto [#3415](/dreams/3415).",
+  "note": "Ness from EarthBound (Mother 2), dreamt onto a [Palace](/zones/palace) parcel — the zone whose palette references the Japan-exclusive Mother 1+2 GBA box set. Committed a month before the same wallet dreamt Link onto [#3415](/dreams/3415).",
   "tokenId": 4661,
   "tx": "0x6dc79db9e08af03b7224a82941f3f9d6cfbbc04c755310e08985fe7904e8d591",
   "block": 14025670,
@@ -1373,7 +1373,8 @@
    "50000000000000000000000000000005",
    "50000000000000000000000000000005",
    "55500000000000000000000000000555"
-  ]
+  ],
+  "selfReferential": true
  },
  {
   "slug": "3415",
@@ -1526,7 +1527,8 @@
    "95555444444455955555555555555559",
    "95555594444559599955555594555559",
    "39555594445595955595555945555594"
-  ]
+  ],
+  "selfReferential": true
  },
  {
   "slug": "9909",
@@ -1835,7 +1837,7 @@
  {
   "slug": "22-rose",
   "title": "Rose",
-  "note": "A rose dreamt onto a [Nightrose](/zones/nightrose) parcel.",
+  "note": "A rose dreamt onto a [Nightrose](/zones/nightrose) parcel — echoing the zone's reference, David Rudnick's 2021 Valentine's Day NFT Stem (a rose captioned \"I've had this dream for a long time\").",
   "tokenId": 22,
   "tx": "0xe343732c395bad41f617705dcce9bd5d099726e266cce7e9203ecf6793a165ee",
   "block": 15455836,
@@ -1881,7 +1883,8 @@
    "99999999999999999999999999999999",
    "99999999999999999999999999999999",
    "99999999999999999999999999888999"
-  ]
+  ],
+  "selfReferential": true
  },
  {
   "slug": "22-girl",

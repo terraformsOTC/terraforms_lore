@@ -124,20 +124,20 @@ const DREAMS = [
     note: 'By the wallet that marked the new year on [#6298](/dreams/6298).' },
   { tx: '0xb2467504849cbf19aa568c7eeaf8b0623e483c684afed9985579b029724c3be2', title: 'Young girl', slug: '22-girl',
     note: 'A pixel portrait on #22, committed five weeks after the same wallet dreamt a rose there on [#22](/dreams/22-rose).' },
-  { tx: '0xe343732c395bad41f617705dcce9bd5d099726e266cce7e9203ecf6793a165ee', title: 'Rose', slug: '22-rose',
-    note: 'A rose dreamt onto a [Nightrose](/zones/nightrose) parcel.' },
+  { tx: '0xe343732c395bad41f617705dcce9bd5d099726e266cce7e9203ecf6793a165ee', title: 'Rose', slug: '22-rose', selfReferential: true,
+    note: 'A rose dreamt onto a [Nightrose](/zones/nightrose) parcel — echoing the zone\'s reference, David Rudnick\'s 2021 Valentine\'s Day NFT Stem (a rose captioned "I\'ve had this dream for a long time").' },
   { tx: '0xc7cb367006399cd120849a3aaba48173884a2f2f2fe3e42ac1aaf2265638df5f', title: 'Nouns',
     note: 'A tribute to the Nouns NFT project, by the wallet that later dreamt the Mathcastles logo onto [#1955](/dreams/1955).' },
   { tx: '0x44b821151a520f2917e634aaa04c8d9a9baa20c1c8e9e2632f283b1cd6bc7723', title: 'Murakami flower',
     note: "Takashi Murakami's Superflat smiling flower." },
   { tx: '0x69ff742663997d414be1138832c9b7dd383e62685e51ee9f054ac3ccb52b149a', title: 'Bonsai',
     note: 'A bonsai tree dreamt onto an Origin Dynacrypts parcel, by the wallet behind [#6298](/dreams/6298).' },
-  { tx: '0xdd850adc6b41fc2fa232c8c7b97bea1f032846d87761d9a43232791c17e9dc66', title: 'Rem',
+  { tx: '0xdd850adc6b41fc2fa232c8c7b97bea1f032846d87761d9a43232791c17e9dc66', title: 'Rem', selfReferential: true,
     note: 'Rem from Re:Zero − Starting Life in Another World, dreamt directly onto a parcel in [Uwo](/zones/uwo), the zone whose palette references Rem and Ram.' },
   { tx: '0x6a60041bb5ccd4ccb13392f3dcee2235ffbfbf4aa5dacb916140559d2abb473e', title: 'Link getting an item',
     note: 'Link holding up a new item in The Legend of Zelda, by the wallet that dreamt Ness onto [#4661](/dreams/4661) a month earlier.' },
-  { tx: '0x6dc79db9e08af03b7224a82941f3f9d6cfbbc04c755310e08985fe7904e8d591', title: 'Ness',
-    note: 'Ness from EarthBound (Mother 2), committed a month before the same wallet dreamt Link onto [#3415](/dreams/3415).' },
+  { tx: '0x6dc79db9e08af03b7224a82941f3f9d6cfbbc04c755310e08985fe7904e8d591', title: 'Ness', selfReferential: true,
+    note: 'Ness from EarthBound (Mother 2), dreamt onto a [Palace](/zones/palace) parcel — the zone whose palette references the Japan-exclusive Mother 1+2 GBA box set. Committed a month before the same wallet dreamt Link onto [#3415](/dreams/3415).' },
   { tx: '0x4418acbb800f338162f2e96e95c6137a2c5304a6f0dc5c5a96e293d1deac1886', title: 'BAYC skull',
     note: 'The Bored Ape Yacht Club skull logo.' },
   { tx: '0xdfb9b218bdf62b6992c3533b09e343363aa8fe2dd785b32e111c9a1a11e5c667', title: 'Close-up portrait',
@@ -283,7 +283,7 @@ const out = [];
 let fetched = 0;
 fs.mkdirSync(path.join(ROOT, 'public/dreams'), { recursive: true });
 
-for (const { tx: hash, title, note, slug: givenSlug, renderer: forcedRenderer } of DREAMS) {
+for (const { tx: hash, title, note, slug: givenSlug, renderer: forcedRenderer, selfReferential } of DREAMS) {
   const prev = existingByTx.get(hash.toLowerCase());
   const prevSlug = prev ? (givenSlug || String(prev.tokenId)) : null;
   const htmlReady = prevSlug && fs.existsSync(path.join(ROOT, 'public/dreams', `${prevSlug}.html`));
@@ -305,6 +305,8 @@ for (const { tx: hash, title, note, slug: givenSlug, renderer: forcedRenderer } 
     else delete entry.note;
     if (forcedRenderer) entry.rendererOverride = true;
     else delete entry.rendererOverride;
+    if (selfReferential) entry.selfReferential = true;
+    else delete entry.selfReferential;
     out.push(entry);
     continue;
   }
@@ -378,6 +380,7 @@ for (const { tx: hash, title, note, slug: givenSlug, renderer: forcedRenderer } 
     slug,
     title,
     ...(note ? { note } : {}),
+    ...(selfReferential ? { selfReferential: true } : {}),
     tokenId,
     tx: hash,
     block: Number(BigInt(tx.blockNumber)),

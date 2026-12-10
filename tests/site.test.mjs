@@ -98,4 +98,11 @@ test('internal note links resolve and public/dreams has no orphan assets', () =>
     const m = f.match(/^([a-z0-9-]+)\.(html|webp)$/);
     assert.ok(m && dreamSlugs.has(m[1]), `orphan or unexpected file in public/dreams: ${f}`);
   }
+
+  const selfRef = dreams.filter((d) => d.selfReferential);
+  assert.ok(selfRef.length >= 3, 'expected at least 3 self-referential dreams');
+  for (const d of selfRef) {
+    const z = zones.find((z) => z.name.toLowerCase() === d.zone.toLowerCase());
+    assert.ok(z && z.status === 'confirmed', `${d.slug}: self-referential dream must match a confirmed zone in zones.js`);
+  }
 });
