@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { dreamerName, dreamDate, shortAddress, zoneHref, biomeHref } from '@/data/dreamsUtil';
+import { dreamerName, dreamDate, shortAddress, zoneHref, biomeHref, DREAM_CATEGORIES } from '@/data/dreamsUtil';
 
 const ext = { target: '_blank', rel: 'noopener noreferrer' };
 
@@ -22,8 +22,14 @@ function Row({ label, children }) {
 export default function DreamFacts({ dream: d, live }) {
   const zone = zoneHref(d.zone);
   const biome = biomeHref(d.biome);
+  const cat = DREAM_CATEGORIES[d.category];
   return (
     <div className="border-top">
+      {cat && (
+        <Row label="category">
+          <span style={{ color: cat.color }}>{cat.label}</span>
+        </Row>
+      )}
       <Row label="dreamer">
         <a href={`https://terraformexplorer.xyz/dreamers/${d.dreamer}`} {...ext} title={d.dreamer}>{dreamerName(d)} ↗</a>
       </Row>

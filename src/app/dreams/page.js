@@ -3,8 +3,8 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import DreamFrame from '@/components/DreamFrame';
 import DreamFacts from '@/components/DreamFacts';
-import DreamCard from '@/components/DreamCard';
-import { dreams, dreamerName, dreamDate } from '@/data/dreamsUtil';
+import DreamsGallery from '@/components/DreamsGallery';
+import { dreams, dreamerName, dreamDate, DREAM_CATEGORIES } from '@/data/dreamsUtil';
 import { dreamLive } from '@/lib/dreamLive';
 import { renderWithLinks } from '@/components/linkText';
 
@@ -20,14 +20,23 @@ export const dynamic = 'force-dynamic';
 export default async function DreamsPage() {
   const shown = dreams[Math.floor(Math.random() * dreams.length)];
   const live = await dreamLive(shown);
-  const others = dreams.filter((d) => d !== shown);
+  const shownCat = DREAM_CATEGORIES[shown.category];
+  const galleryItems = dreams.map((d) => ({
+    slug: d.slug,
+    tokenId: d.tokenId,
+    title: d.title,
+    category: d.category,
+    date: dreamDate(d.time),
+    dreamer: dreamerName(d),
+    selfReferential: Boolean(d.selfReferential),
+  }));
 
   return (
     <div className="content-wrapper">
       <Header />
       <main className="flex-1 px-6">
         <h1 className="text-3xl mb-2">notable dreams</h1>
-        <p className="text-sm mb-12 dim-55" style={{ lineHeight: '1.6', maxWidth: '70ch' }}>
+        <p className="text-sm mb-12 dim-70" style={{ lineHeight: '1.6' }}>
           A dream is a heightmap a parcel's owner, or the dreamer they appoint, commits on-chain. Each one here is drawn
           as its parcel showed it when the dream went in, by the renderer the parcel used then, so it shows even if
           the parcel has been dreamt over since.
@@ -44,6 +53,14 @@ export default async function DreamsPage() {
                 <h3 className="text-2xl">
                   <Link href={`/dreams/${shown.slug}`} style={{ color: 'inherit' }}>{shown.title}</Link>
                 </h3>
+                {shownCat && (
+                  <span
+                    className="text-xs px-1 shrink-0"
+                    style={{ color: shownCat.color, border: `1px solid ${shownCat.color}66` }}
+                  >
+                    {shownCat.label}
+                  </span>
+                )}
                 {shown.selfReferential && (
                   <span
                     className="text-xs px-1 shrink-0"
@@ -63,14 +80,7 @@ export default async function DreamsPage() {
           </div>
         </section>
 
-        <section className="mb-20">
-          <h2 className="text-sm mb-4 dim-55">other notable dreams</h2>
-          <div className="grid-border" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}>
-            {others.map((d) => (
-              <DreamCard key={d.slug} slug={d.slug} tokenId={d.tokenId} title={d.title} date={dreamDate(d.time)} dreamer={dreamerName(d)} selfReferential={d.selfReferential} />
-            ))}
-          </div>
-        </section>
+        <DreamsGallery items={galleryItems} />
       </main>
       <Footer />
     </div>

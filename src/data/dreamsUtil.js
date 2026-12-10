@@ -4,6 +4,7 @@ import { biomePages } from './biomes';
 
 // Built from chain by scripts/build-dreams.mjs, oldest first.
 export { dreams };
+export { DREAM_CATEGORIES, DREAM_CATEGORY_ORDER } from './dreamCategories';
 
 export const shortAddress = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
 export const dreamerName = (d) => d.ens || shortAddress(d.dreamer);
