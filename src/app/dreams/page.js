@@ -40,9 +40,20 @@ export default async function DreamsPage() {
               <DreamFrame dream={shown} eager />
             </div>
             <div>
-              <h3 className="text-2xl mb-6">
-                <Link href={`/dreams/${shown.slug}`} style={{ color: 'inherit' }}>{shown.title}</Link>
-              </h3>
+              <div className="flex items-center gap-3 flex-wrap mb-6">
+                <h3 className="text-2xl">
+                  <Link href={`/dreams/${shown.slug}`} style={{ color: 'inherit' }}>{shown.title}</Link>
+                </h3>
+                {shown.selfReferential && (
+                  <span
+                    className="text-xs px-1 shrink-0"
+                    style={{ color: '#34d399', border: '1px solid rgba(52, 211, 153, 0.45)' }}
+                    title="References the zone of the parcel it was dreamt on"
+                  >
+                    self-referential
+                  </span>
+                )}
+              </div>
               {shown.note && (
                 <p className="text-sm mb-6 dim-80" style={{ lineHeight: '1.7', whiteSpace: 'pre-line', maxWidth: '60ch' }}>{renderWithLinks(shown.note)}</p>
               )}
@@ -56,7 +67,7 @@ export default async function DreamsPage() {
           <h2 className="text-sm mb-4 dim-55">other notable dreams</h2>
           <div className="grid-border" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))' }}>
             {others.map((d) => (
-              <DreamCard key={d.slug} slug={d.slug} tokenId={d.tokenId} title={d.title} date={dreamDate(d.time)} dreamer={dreamerName(d)} />
+              <DreamCard key={d.slug} slug={d.slug} tokenId={d.tokenId} title={d.title} date={dreamDate(d.time)} dreamer={dreamerName(d)} selfReferential={d.selfReferential} />
             ))}
           </div>
         </section>

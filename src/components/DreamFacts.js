@@ -32,6 +32,11 @@ export default function DreamFacts({ dream: d, live }) {
         <a href={`https://www.terraformestimator.xyz/?token=${d.tokenId}`} {...ext}>#{d.tokenId} ↗</a>
       </Row>
       <Row label="zone">{zone ? <Link href={zone}>{d.zone}</Link> : d.zone}</Row>
+      {d.selfReferential && (
+        <Row label="self-referential">
+          yes{zone ? <> · <Link href={zone} style={{ textDecoration: 'underline', textUnderlineOffset: '2px' }}>matches {d.zone} lore</Link></> : ''}
+        </Row>
+      )}
       <Row label="biome">{biome ? <Link href={biome}>{d.biome}</Link> : d.biome}</Row>
       <Row label="level">{d.level}</Row>
       <Row label="chroma">{d.chroma}</Row>
