@@ -71,3 +71,31 @@ test('zones and biomes have unique IDs', () => {
   assert.equal(new Set(biomes.map((b) => b.id)).size, biomes.length, 'duplicate biome IDs');
   assert.equal(new Set(biomePages.map((b) => b.id)).size, biomePages.length, 'duplicate biomePage IDs');
 });
+
+test('internal note links resolve and public/dreams has no orphan assets', () => {
+  const dreamSlugs = new Set(dreams.map((d) => d.slug));
+  const zoneIds = new Set(zones.map((z) => z.id));
+  const biomePageIds = new Set(biomePages.map((b) => b.id));
+  const linkRe = /\[([^\]]+)\]\(([^)]+)\)/g;
+
+  for (const d of dreams) {
+    if (!d.note) continue;
+    for (const m of d.note.matchAll(linkRe)) {
+      const href = m[2];
+      if (!href.startsWith('/')) continue;
+      if (href.startsWith('/dreams/')) {
+        assert.ok(dreamSlugs.has(href.slice(8)), `${d.slug}: broken dream link ${href}`);
+      } else if (href.startsWith('/zones/')) {
+        assert.ok(zoneIds.has(href.slice(7)), `${d.slug}: broken zone link ${href}`);
+      } else if (href.startsWith('/biomes/')) {
+        assert.ok(biomePageIds.has(href.slice(8)), `${d.slug}: broken biome link ${href}`);
+      }
+    }
+  }
+
+  const diskFiles = fs.readdirSync(path.join(ROOT, 'public/dreams'));
+  for (const f of diskFiles) {
+    const m = f.match(/^([a-z0-9-]+)\.(html|webp)$/);
+    assert.ok(m && dreamSlugs.has(m[1]), `orphan or unexpected file in public/dreams: ${f}`);
+  }
+});
