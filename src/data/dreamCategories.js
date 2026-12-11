@@ -1,7 +1,7 @@
 export const DREAM_CATEGORIES = {
   milestones: { label: 'terraforms & milestones',   color: '#38bdf8' },
   nfts:       { label: 'nfts & crypto',             color: '#60a5fa' },
-  games:      { label: 'pokémon & video games',     color: '#34d399' },
+  games:      { label: 'video games',               color: '#34d399' },
   art:        { label: 'art & symbols',             color: '#a78bfa' },
   portraits:  { label: 'portraiture',               color: '#fb923c' },
   pop:        { label: 'memes & pop culture',       color: '#f87171' },
