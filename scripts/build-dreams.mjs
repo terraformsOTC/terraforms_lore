@@ -190,6 +190,8 @@ const DREAMS = [
     note: 'The first dream carrying a hidden sealed message inside its heightmap, made with [Terraform Mandala Seal](https://www.terraformmandala.xyz/seal). [Launch post on X](https://x.com/TerraformsOTC/status/2125250739417051236).' },
   { tx: '0x3645e4885176102242737ec6ef9f0395d3f64ccdd5c38c9cc49aefd0d5595f6b', title: 'Anime portrait', category: 'portraits',
     note: 'A v2 anime portrait, by the wallet that also dreamt [CryptoPunk](/dreams/2058), [The Great Wave](/dreams/3349) and [San Francisco 49ers](/dreams/9904).' },
+  { tx: '0x73a07499472bf85cbc2cdf1ac10e4bb5ac25a5148519e9b4d40f81faff7a9749', title: 'Pepe', category: 'pop',
+    note: "A Pepe dreamt onto a [Pepo](/zones/pepo) parcel, by the wallet that marked Terraforms' first birthday on [#9379](/dreams/9379) four days earlier." },
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
