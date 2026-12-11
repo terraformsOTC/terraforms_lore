@@ -5,6 +5,7 @@ import Footer from '@/components/Footer';
 import DreamFrame from '@/components/DreamFrame';
 import HeightmapGrid from '@/components/HeightmapGrid';
 import DreamFacts from '@/components/DreamFacts';
+import ExportGifButton from '@/components/ExportGifButton';
 import { dreams, dreamerName, dreamDate } from '@/data/dreamsUtil';
 import { dreamLive } from '@/lib/dreamLive';
 import { renderWithLinks } from '@/components/linkText';
@@ -59,8 +60,14 @@ export default async function DreamPage({ params }) {
         )}
 
         <div className="grid gap-10 mb-12" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(277px, 1fr))', maxWidth: 960 }}>
-          <div style={{ maxWidth: 360 }}>
+          <div className="flex flex-col gap-3" style={{ maxWidth: 360 }}>
             <DreamFrame dream={d} eager />
+            <ExportGifButton
+              slug={d.slug}
+              tokenId={d.tokenId}
+              heightmap={d.rows.join('')}
+              isOrigin={Boolean(d.origin)}
+            />
           </div>
           <div>
             <DreamFacts dream={d} live={live} />

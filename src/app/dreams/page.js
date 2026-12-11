@@ -4,6 +4,7 @@ import Footer from '@/components/Footer';
 import DreamFrame from '@/components/DreamFrame';
 import DreamFacts from '@/components/DreamFacts';
 import DreamsGallery from '@/components/DreamsGallery';
+import ExportGifButton from '@/components/ExportGifButton';
 import { dreams, dreamerName, dreamDate, DREAM_CATEGORIES } from '@/data/dreamsUtil';
 import { dreamLive } from '@/lib/dreamLive';
 import { renderWithLinks } from '@/components/linkText';
@@ -45,8 +46,14 @@ export default async function DreamsPage() {
         <section className="mb-16">
           <h2 className="text-sm mb-4 dim-55">on display</h2>
           <div className="grid gap-10" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(277px, 1fr))', maxWidth: 960 }}>
-            <div style={{ maxWidth: 400 }}>
+            <div className="flex flex-col gap-3" style={{ maxWidth: 400 }}>
               <DreamFrame dream={shown} eager />
+              <ExportGifButton
+                slug={shown.slug}
+                tokenId={shown.tokenId}
+                heightmap={shown.rows.join('')}
+                isOrigin={Boolean(shown.origin)}
+              />
             </div>
             <div>
               <div className="flex items-center gap-3 flex-wrap mb-6">
