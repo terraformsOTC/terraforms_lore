@@ -365,7 +365,7 @@
  },
  {
   "slug": "5041",
-  "title": "Never gonna give you up",
+  "title": "Rickrolled",
   "note": "The earliest joke among the dreams, two days after the reveal. Its dreamer had put the Mona Lisa on [#6471](/dreams/6471) thirty-two minutes before.",
   "tokenId": 5041,
   "tx": "0x9328a4b8ebec15ca0f6c75bec83b08308863c6617f826844d6439f57d10bdb8d",
@@ -1401,7 +1401,7 @@
    "90999099909999999900099990999099",
    "90000999900000999990999999000999"
   ],
-  "category": "milestones"
+  "category": "nfts"
  },
  {
   "slug": "9615",
@@ -1610,7 +1610,7 @@
    "93999993333393999393333399999899",
    "99999999999999999999999999999999"
   ],
-  "category": "milestones"
+  "category": "pop"
  },
  {
   "slug": "6280",
@@ -2180,7 +2180,7 @@
    "99999999999999999999999999999999",
    "99999999999999999999999999999999"
   ],
-  "category": "milestones"
+  "category": "art"
  },
  {
   "slug": "7650",
@@ -2283,7 +2283,7 @@
    "99999999999999999999999999999999",
    "99999999999999999999999999999999"
   ],
-  "category": "milestones"
+  "category": "art"
  },
  {
   "slug": "5867",
@@ -2544,7 +2544,7 @@
    "99991919944466555556494499999999",
    "99991199494665655556649449999999"
   ],
-  "category": "milestones"
+  "category": "art"
  },
  {
   "slug": "6454",
@@ -2908,7 +2908,7 @@
  },
  {
   "slug": "1241",
-  "title": "King",
+  "title": "King of Hearts",
   "tokenId": 1241,
   "tx": "0xad04941f5d5234576ec09350c6b70adc823d79aa8423ed866f9a291d3cb1cda5",
   "block": 19093454,
@@ -2955,7 +2955,7 @@
    "98888998889888888889888888888889",
    "99888888888888888888888888888899"
   ],
-  "category": "portraits"
+  "category": "art"
  },
  {
   "slug": "7503",
@@ -3161,7 +3161,7 @@
    "99999999999876666667899999999999",
    "29999999999877777777899999999992"
   ],
-  "category": "milestones"
+  "category": "art"
  },
  {
   "slug": "1868",
@@ -3576,7 +3576,7 @@
    "55500000000000000000000000000555",
    "55000000000000000000000000000055"
   ],
-  "category": "nature"
+  "category": "art"
  },
  {
   "slug": "871",
@@ -3628,7 +3628,7 @@
    "62313577899787566578799877531326",
    "56899979764555799755546797999865"
   ],
-  "category": "milestones"
+  "category": "nature"
  },
  {
   "slug": "4290",
