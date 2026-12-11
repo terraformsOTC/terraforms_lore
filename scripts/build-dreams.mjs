@@ -185,9 +185,9 @@ const DREAMS = [
   { tx: '0x6bdbb7c899170da60e97c7d7faed1d2909a802a07f3c85d7f267f63426dfd76a', title: 'Toroidal vortex', category: 'art',
     note: 'A toroidal field vortex, by the wallet that dreamt the Flower on [#6454](/dreams/6454) and the Mandala on [#7999](/dreams/7999).' },
   { tx: '0x0c438e178d69136a75d7b489a9921ef38bae5471682fef0184f5ee001f875bf8', title: 'First mandala tool dream', category: 'nature',
-    note: 'The first mandala committed using the [Terraform Mandala](https://www.terraformmandala.xyz) site.' },
+    note: 'The first mandala committed using the [Terraform Mandala](https://www.terraformmandala.xyz) site. [Launch post on X](https://x.com/TerraformsOTC/status/2052142093863137766).' },
   { tx: '0xc4e35865ca17911c89550c9b84b9f677a32639a5d3a1921fab306aca7ab38ec0', title: 'First sealed message', category: 'milestones',
-    note: 'The first dream carrying a hidden sealed message inside its heightmap, made with [Terraform Mandala Seal](https://www.terraformmandala.xyz/seal).' },
+    note: 'The first dream carrying a hidden sealed message inside its heightmap, made with [Terraform Mandala Seal](https://www.terraformmandala.xyz/seal). [Launch post on X](https://x.com/TerraformsOTC/status/2125250739417051236).' },
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
