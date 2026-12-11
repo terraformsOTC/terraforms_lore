@@ -188,6 +188,8 @@ const DREAMS = [
     note: 'The first mandala committed using the [Terraform Mandala](https://www.terraformmandala.xyz) site. [Launch post on X](https://x.com/TerraformsOTC/status/2052142093863137766).' },
   { tx: '0xc4e35865ca17911c89550c9b84b9f677a32639a5d3a1921fab306aca7ab38ec0', title: 'First sealed message', category: 'milestones',
     note: 'The first dream carrying a hidden sealed message inside its heightmap, made with [Terraform Mandala Seal](https://www.terraformmandala.xyz/seal). [Launch post on X](https://x.com/TerraformsOTC/status/2125250739417051236).' },
+  { tx: '0x3645e4885176102242737ec6ef9f0395d3f64ccdd5c38c9cc49aefd0d5595f6b', title: 'Anime portrait', category: 'portraits',
+    note: 'A v2 anime portrait, by the wallet that also dreamt [CryptoPunk](/dreams/2058), [The Great Wave](/dreams/3349) and [San Francisco 49ers](/dreams/9904).' },
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
