@@ -1667,6 +1667,8 @@
  {
   "slug": "2058",
   "title": "CryptoPunk",
+  "category": "nfts",
+  "note": "A CryptoPunk, the messy red hair type.",
   "tokenId": 2058,
   "tx": "0x78275ff77541edeefaaf7bba95df75a5da133a70d4c9405dc9281c0a639bbf63",
   "block": 15283682,
@@ -1712,8 +1714,7 @@
    "77777777777166661777777777777777",
    "77777777777166661777777777777777",
    "77777777777166661777777777777777"
-  ],
-  "category": "nfts"
+  ]
  },
  {
   "slug": "1955",

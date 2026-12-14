@@ -77,7 +77,8 @@ const DREAMS = [
   // explanation"), plus a CryptoPunk on a Mt Zuka parcel and the mandala on an Angel parcel.
   { tx: '0xb54abe86603a8ae3ac4d59fef6892e327d83c46c8d2e80d566f2ce14d58e87c4', title: 'Mandala', category: 'nature',
     note: "The mandala that inspired the [mandala tool](https://terraformmandala.xyz), symmetric eight ways like the tool's classic pattern. Its dreamer also dreamt the Flower on #6454." },
-  { tx: '0x78275ff77541edeefaaf7bba95df75a5da133a70d4c9405dc9281c0a639bbf63', title: 'CryptoPunk', category: 'nfts' },
+  { tx: '0x78275ff77541edeefaaf7bba95df75a5da133a70d4c9405dc9281c0a639bbf63', title: 'CryptoPunk', category: 'nfts',
+    note: 'A CryptoPunk, the messy red hair type.' },
   { tx: '0x7fc77cb496e56369f70e50e1e75e5d78642c968a168ea38c849396b9161e4364', title: 'The first dream', category: 'milestones',
     note: 'The first dream ever committed: the first Terraformed event on chain, on reveal day. The same heightmap was dreamt 14 times, on 13 parcels.' },
   { tx: '0x9328a4b8ebec15ca0f6c75bec83b08308863c6617f826844d6439f57d10bdb8d', title: 'Rickrolled', category: 'pop',
