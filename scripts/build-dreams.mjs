@@ -169,7 +169,7 @@ const DREAMS = [
     note: 'Dreamt by [Raster Eyes](https://x.com/RasterEyes_).' },
   { tx: '0x80a22883a618bbf028fb93ff96addff66548c48a648854488a776a6cd97e7a74', title: 'Hand-drawn swirl', category: 'nature' },
   { tx: '0x8d9cb597f01dfc878dd65843a79e025d30b9e6dabc444fe4438dc40ea731b1d5', title: 'San Francisco 49ers', category: 'pop',
-    note: 'The San Francisco 49ers logo, by the wallet that also dreamt [CryptoPunk](/dreams/2058) and [The Great Wave](/dreams/3349).' },
+    note: 'The San Francisco 49ers logo, committed by a Detroit Lions fan after losing a friendly group chat bet to [@null_lines](https://x.com/null_lines/status/2131417386951876825). The same wallet also dreamt [CryptoPunk](/dreams/2058) and [The Great Wave](/dreams/3349).' },
   { tx: '0xcf9c2758aabf85294574321dec9542da3789c78d0cbecebee21166948489f782', title: 'Celtic cross', category: 'art',
     note: "A Celtic cross referencing Biome 50's cross glyph (🕈), by the wallet behind [#6298](/dreams/6298)." },
   { tx: '0x53f33496fe723869d69ca6735e1fb335dcbb45805110af4bb61d8c01ef32baa8', title: 'Pepe', category: 'pop',
