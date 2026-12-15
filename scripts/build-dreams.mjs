@@ -1,4 +1,4 @@
-// Builds the notable-dreams gallery from chain (James, 2026-12-07: on-chain data only).
+// Builds the notable-dreams gallery from chain (2026-12-07: on-chain data only).
 //
 //   node scripts/build-dreams.mjs                # incremental: fetches only new/missing dreams
 //   node scripts/build-dreams.mjs --refresh      # re-fetches every dream from chain
@@ -8,7 +8,7 @@
 // and its 32x32 heightmap, decimal, two rows per uint256), the block time, the
 // dreamer and their ENS name (reverse record, forward-checked by ENS's ReverseRecords
 // contract), and the parcel's traits from its tokenURI. The render is the parcel as it
-// looked when the dream went in (James, 2026-12-09: "represented as they would have
+// looked when the dream went in (2026-12-09: "represented as they would have
 // appeared at the time they were dreamt"): Terraforms' own tokenHTML(tokenId), called
 // at the dream's block, so it is drawn by the renderer the parcel used then (v0 for
 // every dream before 2023-12-24), with that renderer's code and antenna state as they
@@ -46,7 +46,7 @@ const SEL = {
   getNames: 'cbf8b66c',            // getNames(address[])
 };
 
-// The gallery, in no particular order (the page sorts by date). James's ten reference
+// The gallery, in no particular order (the page sorts by date). The maintainer's ten reference
 // dreams (2026-11-18), the Eye of Horus the mandala site's glyph copies, 113's, and
 // #7463's wheel, the mandala that inspired the mandala tool (2026-12-09). A `note` is
 // ours too, shown under the title; [text](url) makes a link.
@@ -73,7 +73,7 @@ const DREAMS = [
     note: 'Tigerbob, the tiger head at the centre of Gossamer Rozen\'s "artist-founded, artist-led fine art, fashion, and character brand", dreamt by the artist — the first Tigerbob dream on chain. [More at tigerbob.global](https://tigerbob.global/about).' },
   { tx: '0x15c451ed41ba9d09d68355b41c9910afdaef24287e88174fcd8401110dcdf3a5', title: 'Wheel mandala', category: 'nature',
     note: "The mandala tool's wheel ring style follows this dream." },
-  // Added 2026-12-09 from a scan of every dream (James: "include them along with the
+  // Added 2026-12-09 from a scan of every dream ("include them along with the
   // explanation"), plus a CryptoPunk on a Mt Zuka parcel and the mandala on an Angel parcel.
   { tx: '0xb54abe86603a8ae3ac4d59fef6892e327d83c46c8d2e80d566f2ce14d58e87c4', title: 'Mandala', category: 'nature',
     note: "The mandala that inspired the [mandala tool](https://terraformmandala.xyz), symmetric eight ways like the tool's classic pattern. Its dreamer also dreamt the Flower on #6454." },
@@ -101,7 +101,7 @@ const DREAMS = [
     note: 'One of the most detailed drawings among all the dreams, by the wallet that dreamt the Flower on #6454 and the mandala on #7999.' },
   { tx: '0x4b57fc56eaf6ffc3bc8f7e01b15d9e3d9824f255c7f4185fbf87d921aaa017d9', title: 'Rorschach', category: 'art',
     note: "An inkblot mirrored like a Rorschach card, by the Flower's dreamer." },
-  // Added 2026-12-10 from James's curated gallery list.
+  // Added 2026-12-10 from the maintainer's curated gallery list.
   { tx: '0x4b2df0f58294ca47e4a01a8379b8c1a42f7e1032d639bb255928decc0f32854a', title: 'Smiley face', category: 'pop',
     note: 'An early smiley face by el-ranye.eth, less than two days after the reveal.' },
   { tx: '0xfb07106548094b5e790d591e92934bfa21fe0e29ca49c720a99a9b28ec12ef8c', title: 'Ethereum logo', category: 'nfts',

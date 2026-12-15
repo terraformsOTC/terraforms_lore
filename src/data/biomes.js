@@ -284,7 +284,7 @@ export const biomes = [
 ];
 
 // Seed traits are not biomes, but they change which characters appear in a parcel's
-// animation, so they sit on the biomes page for now (James, 2026-11-05). They stay out
+// animation, so they sit on the biomes page for now (2026-11-05). They stay out
 // of `biomes` so the biome counts and filters still cover the 92 biomes alone.
 export const seedTraits = [
   {

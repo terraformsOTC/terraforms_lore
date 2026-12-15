@@ -1,3 +1,3 @@
 #!/bin/bash
-cd "/Users/jameseddington/Documents/Terraforms Lore"
+cd "$HOME/dev/Terraforms Lore"
 exec npm run dev
