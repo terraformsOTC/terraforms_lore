@@ -41,7 +41,7 @@ const audioBySlug = {
     sizeLabel: '111 MB',
     durationLabel: '3h 50m',
   },
-  // 113's Modular Summit talk (12 July 2024): the day's livestream on Celestia's channel. the maintainer has the talk's own
+  // 113's Modular Summit talk (12 July 2024): the day's livestream on Celestia's channel. The maintainer has the talk's own
   // MP3 (vault Assets); upload it to R2 as 113-modular-summit-july-2024.mp3 to switch this to an mp3 player.
   'modular-summit-july-2024': {
     external: { label: 'youtube.com (Modular Summit livestream)', url: 'https://www.youtube.com/watch?v=EJi2i-WqaT0' },

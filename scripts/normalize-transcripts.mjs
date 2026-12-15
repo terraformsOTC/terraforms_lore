@@ -11,14 +11,15 @@
 // words are cut and nothing is paraphrased. Timestamps are dropped.
 
 import fs from 'node:fs';
+import { homedir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const OUT_DIR = path.join(__dirname, '..', 'src', 'data', 'transcripts');
 
-// The MacBook's vault; on the mini run with VAULT_ASSETS=$HOME/Vault/Assets (the same files, synced).
-const VAULT = process.env.VAULT_ASSETS || '$HOME/dev/Obsidian Vault/Assets';
+// ~/Vault is the vault on both machines.
+const VAULT = process.env.VAULT_ASSETS || path.join(homedir(), 'Vault/Assets');
 const SRC = {
   hivemind: path.join(VAULT, '113Hivemind_transcript_June2024.md'),
   netSociety: path.join(
@@ -33,7 +34,7 @@ const SRC = {
   // then assembled/de-looped into a single prose blob — no diarization, so it
   // is parsed like Hivemind (one speaker: null stream reflowed to paragraphs).
   may23_2026: path.join(VAULT, '113spacesMay23_2026.txt'),
-  // 113's Modular Summit talk, 12 July 2024 (the maintainer, 2026-12-02). Auto-transcribed on the mini (mlx-whisper
+  // 113's Modular Summit talk, 12 July 2024 (2026-12-02). Auto-transcribed on the mini (mlx-whisper
   // large-v3 in 25 s pieces with a vocabulary prompt, checked word for word against a plain run; ~/ops/whisper).
   // One speaker, so parsed like Hivemind; its # lines (title, provenance) are skipped.
   modularSummit2024: path.join(VAULT, '113 Modular Summit July 2024 - After NFTs Network Art and the Third Era transcript.txt'),
