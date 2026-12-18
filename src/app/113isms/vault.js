@@ -4,9 +4,47 @@ import sealed from './sealed.json';
 
 // Client-side AES-256-GCM unsealing (PBKDF2-SHA-256 key derivation).
 // Only ciphertext ships in the repo; the exported raw key (not the password)
-// is kept in sessionStorage so navigation within the same tab stays open.
+// is kept in memory + localStorage (with sessionStorage fallback) so clicking
+// into talks, opening new tabs, or revisiting stays unlocked.
 
 const KEY_STORE = '113isms:key';
+let cachedIndex = null;
+
+function readSavedKey() {
+  for (const store of ['localStorage', 'sessionStorage']) {
+    try {
+      const val = globalThis[store]?.getItem(KEY_STORE);
+      if (val) return val;
+    } catch {
+      // Storage unavailable (e.g. strict privacy mode).
+    }
+  }
+  return null;
+}
+
+function writeSavedKey(b64Key) {
+  for (const store of ['localStorage', 'sessionStorage']) {
+    try {
+      globalThis[store]?.setItem(KEY_STORE, b64Key);
+    } catch {
+      // Storage unavailable; in-memory cache still keeps SPA navigation open.
+    }
+  }
+}
+
+function clearSavedKey() {
+  for (const store of ['localStorage', 'sessionStorage']) {
+    try {
+      globalThis[store]?.removeItem(KEY_STORE);
+    } catch {
+      // ignore
+    }
+  }
+}
+
+export function getCachedSession() {
+  return cachedIndex;
+}
 
 const fromB64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const toB64 = (u8) => {
@@ -49,18 +87,20 @@ async function unsealIndexWithKey(key) {
 export async function unlockWithPassword(password) {
   const key = await keyFromPassword(password.trim());
   const data = await unsealIndexWithKey(key);
+  cachedIndex = data;
   try {
     const raw = new Uint8Array(await crypto.subtle.exportKey('raw', key));
-    sessionStorage.setItem(KEY_STORE, toB64(raw));
+    writeSavedKey(toB64(raw));
   } catch {
-    // Private browsing mode may disallow sessionStorage; fall back silently.
+    // Private browsing mode may disallow storage; in-memory cache remains active.
   }
   return data;
 }
 
 export async function restoreSession() {
+  if (cachedIndex) return cachedIndex;
   try {
-    const saved = sessionStorage.getItem(KEY_STORE);
+    const saved = readSavedKey();
     if (!saved) return null;
     const key = await crypto.subtle.importKey(
       'raw',
@@ -69,13 +109,13 @@ export async function restoreSession() {
       false,
       ['decrypt']
     );
-    return await unsealIndexWithKey(key);
+    const data = await unsealIndexWithKey(key);
+    cachedIndex = data;
+    writeSavedKey(saved);
+    return data;
   } catch {
-    try {
-      sessionStorage.removeItem(KEY_STORE);
-    } catch {
-      // ignore
-    }
+    cachedIndex = null;
+    clearSavedKey();
     return null;
   }
 }

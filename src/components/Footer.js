@@ -11,7 +11,6 @@ export default function Footer() {
         >
           TerraformsOTC
         </a>
-        {' '}and Claude
       </span>
     </footer>
   );

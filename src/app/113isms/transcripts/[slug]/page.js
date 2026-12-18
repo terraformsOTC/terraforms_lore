@@ -1,24 +1,26 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import TranscriptAudio from '@/components/TranscriptAudio';
 import UnlockForm from '../../UnlockForm';
-import { loadTranscript, restoreSession } from '../../vault';
+import { getCachedSession, loadTranscript, restoreSession } from '../../vault';
 
 export default function TranscriptPage() {
   const params = useParams();
   const slug = Array.isArray(params?.slug) ? params.slug[0] : params?.slug;
 
-  const [indexData, setIndexData] = useState(null);
-  const [checked, setChecked] = useState(false);
+  const [indexData, setIndexData] = useState(() => getCachedSession());
+  const [checked, setChecked] = useState(() => Boolean(getCachedSession()));
   const [transcript, setTranscript] = useState(null);
   const [missing, setMissing] = useState(false);
   const [err, setErr] = useState(false);
 
   useEffect(() => {
+    if (indexData) return undefined;
     let active = true;
     restoreSession().then((restored) => {
       if (!active) return;
@@ -28,11 +30,12 @@ export default function TranscriptPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [indexData]);
 
   useEffect(() => {
     if (!indexData || !slug) return undefined;
     let active = true;
+    setTranscript(null);
     setMissing(false);
     setErr(false);
     loadTranscript(indexData, slug)
@@ -70,9 +73,9 @@ export default function TranscriptPage() {
       <div className="content-wrapper">
         <Header />
         <main className="flex-1 px-6">
-          <a href="/113isms" className="text-xs dim-50">
+          <Link href="/113isms" className="text-xs dim-50">
             [&larr; 113isms]
-          </a>
+          </Link>
           <p className="text-sm mt-8 dim-70">
             {missing ? 'Transcript not found.' : 'Could not load transcript.'}
           </p>
@@ -87,9 +90,9 @@ export default function TranscriptPage() {
       <div className="content-wrapper">
         <Header />
         <main className="flex-1 px-6">
-          <a href="/113isms" className="text-xs dim-50">
+          <Link href="/113isms" className="text-xs dim-50">
             [&larr; 113isms]
-          </a>
+          </Link>
           <p className="text-xs mt-8 dim-45">loading…</p>
         </main>
         <Footer />
@@ -103,9 +106,9 @@ export default function TranscriptPage() {
     <div className="content-wrapper">
       <Header />
       <main className="flex-1 px-6">
-        <a href="/113isms" className="text-xs dim-50">
+        <Link href="/113isms" className="text-xs dim-50">
           [&larr; 113isms]
-        </a>
+        </Link>
 
         <header className="mt-6 mb-10" style={{ maxWidth: '680px' }}>
           <p className="text-xs mb-2 dim-50" style={{ letterSpacing: '0.04em' }}>
@@ -166,9 +169,9 @@ export default function TranscriptPage() {
         </article>
 
         <div className="mt-12 mb-4">
-          <a href="/113isms" className="text-xs dim-50">
+          <Link href="/113isms" className="text-xs dim-50">
             [&larr; back to 113isms]
-          </a>
+          </Link>
         </div>
       </main>
       <Footer />
