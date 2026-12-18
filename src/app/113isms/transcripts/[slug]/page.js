@@ -1,29 +1,103 @@
-import { notFound } from 'next/navigation';
+'use client';
+
+import { useEffect, useState } from 'react';
+import { useParams } from 'next/navigation';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import TranscriptAudio from '@/components/TranscriptAudio';
-import { getTranscript, transcriptSlugs } from '@/data/transcripts';
+import UnlockForm from '../../UnlockForm';
+import { loadTranscript, restoreSession } from '../../vault';
 
-export function generateStaticParams() {
-  return transcriptSlugs.map((slug) => ({ slug }));
-}
+export default function TranscriptPage() {
+  const params = useParams();
+  const slug = Array.isArray(params?.slug) ? params.slug[0] : params?.slug;
 
-export async function generateMetadata({ params }) {
-  const { slug } = await params;
-  const t = getTranscript(slug);
-  if (!t) return {};
-  return {
-    title: `${t.title} · 113isms · Terraform Lore`,
-    description: t.blurb,
-    // Hidden page: reachable by direct URL only, kept out of search indexes.
-    robots: { index: false, follow: false },
-  };
-}
+  const [indexData, setIndexData] = useState(null);
+  const [checked, setChecked] = useState(false);
+  const [transcript, setTranscript] = useState(null);
+  const [missing, setMissing] = useState(false);
+  const [err, setErr] = useState(false);
 
-export default async function TranscriptPage({ params }) {
-  const { slug } = await params;
-  const t = getTranscript(slug);
-  if (!t) notFound();
+  useEffect(() => {
+    let active = true;
+    restoreSession().then((restored) => {
+      if (!active) return;
+      if (restored) setIndexData(restored);
+      setChecked(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!indexData || !slug) return undefined;
+    let active = true;
+    setMissing(false);
+    setErr(false);
+    loadTranscript(indexData, slug)
+      .then((t) => {
+        if (!active) return;
+        if (!t) {
+          setMissing(true);
+        } else {
+          setTranscript(t);
+          document.title = `${t.title} · 113isms · Terraform Lore`;
+        }
+      })
+      .catch(() => {
+        if (active) setErr(true);
+      });
+    return () => {
+      active = false;
+    };
+  }, [indexData, slug]);
+
+  if (!indexData) {
+    return (
+      <div className="content-wrapper">
+        <Header />
+        <main className="flex-1 px-6">
+          {checked && <UnlockForm onOpen={setIndexData} />}
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (missing || err) {
+    return (
+      <div className="content-wrapper">
+        <Header />
+        <main className="flex-1 px-6">
+          <a href="/113isms" className="text-xs dim-50">
+            [&larr; 113isms]
+          </a>
+          <p className="text-sm mt-8 dim-70">
+            {missing ? 'Transcript not found.' : 'Could not load transcript.'}
+          </p>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  if (!transcript) {
+    return (
+      <div className="content-wrapper">
+        <Header />
+        <main className="flex-1 px-6">
+          <a href="/113isms" className="text-xs dim-50">
+            [&larr; 113isms]
+          </a>
+          <p className="text-xs mt-8 dim-45">loading…</p>
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  const t = transcript;
 
   return (
     <div className="content-wrapper">

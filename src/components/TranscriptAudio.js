@@ -1,8 +1,9 @@
 // Presentational audio player for a transcript/recording, pinned at the top of
 // its (podcast-style) page.
 //
-// Data comes from `audio` on a transcript (see src/data/transcripts/index.js):
-//   { mp3, sizeLabel?, durationLabel? }  → native player + download link
+// Supported `audio` shapes:
+//   { mp3, sizeLabel?, durationLabel? }  → native player + download mp3 link
+//   { m4a, sizeLabel?, durationLabel? }  → native player + download m4a link
 //   { external: { label, url } }          → "listen out" link
 //   null / undefined                      → renders nothing
 
@@ -33,16 +34,23 @@ export default function TranscriptAudio({ audio, slug }) {
     );
   }
 
-  // --- self-hosted mp3 ------------------------------------------------------
-  if (audio.mp3) {
-    const filename = slug ? `${slug}.mp3` : undefined;
+  // --- self-hosted audio (mp3 or m4a) ---------------------------------------
+  const src = audio.m4a || audio.mp3;
+  const ext = audio.m4a ? 'm4a' : 'mp3';
+  if (src) {
+    const filename = slug ? `${slug}.${ext}` : undefined;
     return (
       <div className="audio-shell mb-8">
         {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-        <audio className="audio-native" controls preload="none" src={audio.mp3} />
+        <audio className="audio-native" controls preload="none" src={src} />
         <div className="flex items-center justify-between mt-3 text-xs">
-          <a href={audio.mp3} download={filename} className="dim-65" style={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}>
-            download mp3 &darr;
+          <a
+            href={src}
+            download={filename}
+            className="dim-65"
+            style={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}
+          >
+            download {ext} &darr;
           </a>
           {meta(audio) && <span className="dim-35">{meta(audio)}</span>}
         </div>

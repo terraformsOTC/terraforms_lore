@@ -1,14 +1,10 @@
+'use client';
+
+import { useEffect, useState } from 'react';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import { quoteGroups, otherMaterials } from '@/data/oneThirteenisms';
-import { transcriptIndex } from '@/data/transcripts';
-
-export const metadata = {
-  title: '113isms · Terraform Lore',
-  description: 'Recordings, quotes and influences from the Mathcastles co-founder.',
-  // Hidden page: reachable by direct URL only, kept out of search indexes.
-  robots: { index: false, follow: false },
-};
+import UnlockForm from './UnlockForm';
+import { restoreSession } from './vault';
 
 function SectionHeading({ label, blurb }) {
   return (
@@ -20,6 +16,35 @@ function SectionHeading({ label, blurb }) {
 }
 
 export default function OneThirteenismsPage() {
+  const [data, setData] = useState(null);
+  const [checked, setChecked] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    restoreSession().then((restored) => {
+      if (!active) return;
+      if (restored) setData(restored);
+      setChecked(true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (!data) {
+    return (
+      <div className="content-wrapper">
+        <Header />
+        <main className="flex-1 px-6">
+          {checked && <UnlockForm onOpen={setData} />}
+        </main>
+        <Footer />
+      </div>
+    );
+  }
+
+  const { transcriptIndex, quoteGroups, otherMaterials } = data;
+
   return (
     <div className="content-wrapper">
       <Header />
@@ -54,7 +79,11 @@ export default function OneThirteenismsPage() {
                         {t.blurb}
                       </p>
                     )}
-                    <a href={href} className="inline-block text-xs dim-65" style={{ textDecoration: 'underline', textUnderlineOffset: '2px' }}>
+                    <a
+                      href={href}
+                      className="inline-block text-xs dim-65"
+                      style={{ textDecoration: 'underline', textUnderlineOffset: '2px' }}
+                    >
                       {t.audio ? '▶ listen + read transcript' : 'read transcript'} &rarr;
                     </a>
                   </li>
