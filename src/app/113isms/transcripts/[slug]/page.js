@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import Header from '@/components/Header';
@@ -205,45 +205,70 @@ export default function TranscriptPage() {
                 const text = typeof rawPara === 'string' ? rawPara : rawPara.text;
                 const ts = typeof rawPara === 'object' ? rawPara.ts : null;
                 const sec = typeof rawPara === 'object' ? rawPara.sec : null;
+                const inlineImg = typeof rawPara === 'object' ? rawPara.image : null;
                 return (
-                  <p
-                    key={pi}
-                    className="text-sm dim-85 mb-3"
-                    style={{ lineHeight: '1.75' }}
-                  >
-                    {ts && canSeek && sec != null && (
-                      <button
-                        type="button"
-                        onClick={() => seekTo(sec)}
-                        title={`Jump audio to ${ts}`}
-                        className="btn-text text-xs dim-45 mr-2.5"
-                        style={{ letterSpacing: '0.02em' }}
+                  <Fragment key={pi}>
+                    {inlineImg && (
+                      <figure
+                        className="my-4 md:my-1 md:float-right md:clear-right md:ml-8 md:mb-5 md:w-64 lg:w-72"
+                        style={{
+                          border: '1px solid rgba(232, 232, 232, 0.14)',
+                          padding: '8px',
+                          backgroundColor: 'rgba(232, 232, 232, 0.02)',
+                        }}
                       >
-                        [{ts}]
-                      </button>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={inlineImg.dataUrl}
+                          alt={inlineImg.alt}
+                          loading="lazy"
+                          className="block w-full h-auto"
+                        />
+                        {inlineImg.caption && (
+                          <figcaption className="text-xs dim-45 mt-2" style={{ lineHeight: '1.45' }}>
+                            {inlineImg.caption}
+                          </figcaption>
+                        )}
+                      </figure>
                     )}
-                    {ts && !canSeek && ytUrl && sec != null && (
-                      <a
-                        href={`${ytUrl}&t=${sec}s`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        title={`Open video at ${ts}`}
-                        className="text-xs dim-45 mr-2.5"
-                        style={{ letterSpacing: '0.02em' }}
-                      >
-                        [{ts}]
-                      </a>
-                    )}
-                    {ts && !canSeek && !ytUrl && (
-                      <span
-                        className="text-xs dim-45 mr-2.5"
-                        style={{ letterSpacing: '0.02em' }}
-                      >
-                        [{ts}]
-                      </span>
-                    )}
-                    {text}
-                  </p>
+                    <p
+                      className="text-sm dim-85 mb-3"
+                      style={{ lineHeight: '1.75' }}
+                    >
+                      {ts && canSeek && sec != null && (
+                        <button
+                          type="button"
+                          onClick={() => seekTo(sec)}
+                          title={`Jump audio to ${ts}`}
+                          className="btn-text text-xs dim-45 mr-2.5"
+                          style={{ letterSpacing: '0.02em' }}
+                        >
+                          [{ts}]
+                        </button>
+                      )}
+                      {ts && !canSeek && ytUrl && sec != null && (
+                        <a
+                          href={`${ytUrl}&t=${sec}s`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title={`Open video at ${ts}`}
+                          className="text-xs dim-45 mr-2.5"
+                          style={{ letterSpacing: '0.02em' }}
+                        >
+                          [{ts}]
+                        </a>
+                      )}
+                      {ts && !canSeek && !ytUrl && (
+                        <span
+                          className="text-xs dim-45 mr-2.5"
+                          style={{ letterSpacing: '0.02em' }}
+                        >
+                          [{ts}]
+                        </span>
+                      )}
+                      {text}
+                    </p>
+                  </Fragment>
                 );
               })}
             </div>
