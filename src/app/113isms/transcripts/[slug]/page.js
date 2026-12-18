@@ -133,9 +133,9 @@ export default function TranscriptPage() {
             </p>
           )}
           <p className="text-xs mt-4 dim-35" style={{ lineHeight: '1.6' }}>
-            Auto-transcribed and lightly cleaned for readability — timestamps and
-            transcription stutters removed, wording otherwise unchanged. Errors are
-            the machine&apos;s.
+            Auto-transcribed and lightly cleaned for readability — timestamps,
+            stutters and filler words removed, wording otherwise unchanged.
+            Errors are the machine&apos;s.
           </p>
         </header>
 
