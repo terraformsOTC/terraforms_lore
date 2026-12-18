@@ -45,7 +45,17 @@ export default function OneThirteenismsPage() {
     );
   }
 
-  const { transcriptIndex, quoteGroups, otherMaterials } = data;
+  const { transcriptIndex, otherMaterials } = data;
+  const recordingsByYear = [];
+  for (const t of transcriptIndex) {
+    const year = String(t.dateSort || t.date || '').slice(0, 4) || 'Other';
+    const last = recordingsByYear[recordingsByYear.length - 1];
+    if (last && last.year === year) {
+      last.items.push(t);
+    } else {
+      recordingsByYear.push({ year, items: [t] });
+    }
+  }
 
   return (
     <div className="content-wrapper">
@@ -64,98 +74,69 @@ export default function OneThirteenismsPage() {
               label="audio recordings & transcripts"
               blurb="Full conversations — open any title to listen and read the transcript."
             />
-            <ul className="flex flex-col">
-              {transcriptIndex.map((t) => {
-                const href = `/113isms/transcripts/${t.slug}`;
-                const audioTag = t.audio
-                  ? t.audio.external
-                    ? 'external audio'
-                    : '▶ audio'
-                  : 'transcript only';
-                return (
-                  <li key={t.slug} className="mb-10 flex items-start gap-5">
-                    {t.thumb && (
-                      /* eslint-disable-next-line @next/next/no-img-element */
-                      <img
-                        src={t.thumb}
-                        alt={t.thumbAlt || t.title}
-                        className="block w-20 h-20 sm:w-24 sm:h-24 object-cover shrink-0"
-                        style={{ border: '1px solid rgba(232, 232, 232, 0.14)' }}
-                      />
-                    )}
-                    <div className="flex-1 min-w-0">
-                      <p className="text-xs mb-1 dim-50" style={{ letterSpacing: '0.04em' }}>
-                        {t.kind} &middot; {t.date} &middot; {audioTag}
-                      </p>
-                      <h3 className="text-lg mb-2">
-                        <Link
-                          href={href}
-                          style={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}
-                        >
-                          {t.title} &rarr;
-                        </Link>
-                      </h3>
-                      {t.blurb && (
-                        <p className="text-sm dim-70" style={{ lineHeight: '1.65' }}>
-                          {t.blurb}
-                        </p>
-                      )}
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-
-          {/* 2 — quotes ------------------------------------------------------ */}
-          <section className="mb-16">
-            <SectionHeading
-              label="quotes"
-              blurb="Pithier pulls, grouped by source. Where the full talk lives here, the source links through to it."
-            />
-            {quoteGroups.map((group) => (
-              <div key={group.source} className="mb-11">
-                {group.transcript ? (
-                  <Link
-                    href={`/113isms/transcripts/${group.transcript}`}
-                    className="inline-block text-xs mb-4 dim-65"
-                    style={{ letterSpacing: '0.04em', textDecoration: 'underline', textUnderlineOffset: '2px' }}
+            {recordingsByYear.map(({ year, items }) => (
+              <div key={year} className="mb-12">
+                <div
+                  className="flex items-center gap-4 mb-6"
+                  aria-label={`Recordings from ${year}`}
+                >
+                  <h3
+                    className="text-lg dim-65 shrink-0"
+                    style={{ letterSpacing: '0.08em' }}
                   >
-                    {group.source} &rarr;
-                  </Link>
-                ) : (
-                  <p className="text-xs mb-4 dim-50" style={{ letterSpacing: '0.04em' }}>
-                    {group.source}
-                  </p>
-                )}
+                    {year}
+                  </h3>
+                  <div
+                    className="flex-1"
+                    style={{ borderTop: '1px solid rgba(232, 232, 232, 0.12)' }}
+                  />
+                </div>
                 <ul className="flex flex-col">
-                  {group.items.map((item, i) =>
-                    item.type === 'quote' ? (
-                      <li
-                        key={i}
-                        className="mb-5"
-                        style={{ borderLeft: '1px solid rgba(232, 232, 232, 0.18)', paddingLeft: '14px' }}
-                      >
-                        <p className="text-sm dim-85" style={{ lineHeight: '1.6' }}>
-                          &ldquo;{item.text}&rdquo;
-                        </p>
-                        {item.note && <p className="text-xs mt-1 dim-35">{item.note}</p>}
+                  {items.map((t) => {
+                    const href = `/113isms/transcripts/${t.slug}`;
+                    const audioTag = t.audio
+                      ? t.audio.external
+                        ? 'external audio'
+                        : '▶ audio'
+                      : 'transcript only';
+                    return (
+                      <li key={t.slug} className="mb-10 flex items-start gap-5">
+                        {t.thumb && (
+                          /* eslint-disable-next-line @next/next/no-img-element */
+                          <img
+                            src={t.thumb}
+                            alt={t.thumbAlt || t.title}
+                            className="block w-20 h-20 sm:w-24 sm:h-24 object-cover shrink-0"
+                            style={{ border: '1px solid rgba(232, 232, 232, 0.14)' }}
+                          />
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <p className="text-xs mb-1 dim-50" style={{ letterSpacing: '0.04em' }}>
+                            {t.kind} &middot; {t.date} &middot; {audioTag}
+                          </p>
+                          <h4 className="text-lg mb-2">
+                            <Link
+                              href={href}
+                              style={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}
+                            >
+                              {t.title} &rarr;
+                            </Link>
+                          </h4>
+                          {t.blurb && (
+                            <p className="text-sm dim-70" style={{ lineHeight: '1.65' }}>
+                              {t.blurb}
+                            </p>
+                          )}
+                        </div>
                       </li>
-                    ) : (
-                      <li key={i} className="mb-5" style={{ paddingLeft: '14px' }}>
-                        <p className="text-sm dim-45" style={{ lineHeight: '1.6' }}>
-                          <span className="dim-40">&rsaquo;&nbsp;</span>
-                          {item.text}
-                        </p>
-                      </li>
-                    )
-                  )}
+                    );
+                  })}
                 </ul>
               </div>
             ))}
           </section>
 
-          {/* 3 — other materials -------------------------------------------- */}
+          {/* 2 — other materials -------------------------------------------- */}
           <section className="mb-16">
             <SectionHeading
               label="other materials"
@@ -163,25 +144,36 @@ export default function OneThirteenismsPage() {
             />
             <ul className="flex flex-col">
               {otherMaterials.map((m) => (
-                <li key={m.url} className="mb-8">
-                  <p className="text-xs mb-1 dim-50" style={{ letterSpacing: '0.04em' }}>
-                    {m.author} &middot; {m.kind} &middot; {m.year}
-                  </p>
-                  <h3 className="text-base mb-2">
-                    <a
-                      href={m.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}
-                    >
-                      {m.title} &#8599;
-                    </a>
-                  </h3>
-                  {m.note && (
-                    <p className="text-sm dim-45" style={{ lineHeight: '1.6' }}>
-                      {m.note}
-                    </p>
+                <li key={m.url} className="mb-10 flex items-start gap-5">
+                  {m.thumb && (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img
+                      src={m.thumb}
+                      alt={m.thumbAlt || m.title}
+                      className="block w-20 h-20 sm:w-24 sm:h-24 object-cover shrink-0"
+                      style={{ border: '1px solid rgba(232, 232, 232, 0.14)' }}
+                    />
                   )}
+                  <div className="flex-1 min-w-0">
+                    <p className="text-xs mb-1 dim-50" style={{ letterSpacing: '0.04em' }}>
+                      {m.author} &middot; {m.kind} &middot; {m.year}
+                    </p>
+                    <h4 className="text-lg mb-2">
+                      <a
+                        href={m.url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}
+                      >
+                        {m.title} &#8599;
+                      </a>
+                    </h4>
+                    {m.note && (
+                      <p className="text-sm dim-70" style={{ lineHeight: '1.65' }}>
+                        {m.note}
+                      </p>
+                    )}
+                  </div>
                 </li>
               ))}
             </ul>
