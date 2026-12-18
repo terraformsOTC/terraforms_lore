@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import Header from '@/components/Header';
@@ -13,6 +13,7 @@ export default function TranscriptPage() {
   const params = useParams();
   const slug = Array.isArray(params?.slug) ? params.slug[0] : params?.slug;
 
+  const audioRef = useRef(null);
   const [indexData, setIndexData] = useState(() => getCachedSession());
   const [checked, setChecked] = useState(() => Boolean(getCachedSession()));
   const [transcript, setTranscript] = useState(null);
@@ -101,6 +102,27 @@ export default function TranscriptPage() {
   }
 
   const t = transcript;
+  const canSeek = Boolean(t.audio?.m4a || t.audio?.mp3);
+  const ytUrl = t.source?.url?.includes('youtube.com/watch') ? t.source.url : null;
+  const hasTimestamps = t.turns.some((turn) =>
+    turn.paras.some((p) => typeof p === 'object' && p?.ts)
+  );
+
+  const seekTo = (sec) => {
+    const el = audioRef.current;
+    if (!el || sec == null) return;
+    const jump = () => {
+      el.currentTime = sec;
+      el.play?.().catch(() => {});
+    };
+    if (el.readyState >= 1) {
+      jump();
+    } else {
+      el.addEventListener('loadedmetadata', jump, { once: true });
+      el.load();
+    }
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  };
 
   return (
     <div className="content-wrapper">
@@ -110,17 +132,17 @@ export default function TranscriptPage() {
           [&larr; 113isms]
         </Link>
 
-        <header className="mt-6 mb-10" style={{ maxWidth: '680px' }}>
+        <header className="mt-6 mb-10">
           <p className="text-xs mb-2 dim-50" style={{ letterSpacing: '0.04em' }}>
             {t.kind} &middot; {t.date}
           </p>
           <h1 className="text-3xl mb-4">{t.title}</h1>
           {t.blurb && (
-            <p className="text-sm dim-70 mb-6" style={{ lineHeight: '1.6' }}>
+            <p className="text-sm dim-70 mb-6" style={{ lineHeight: '1.65' }}>
               {t.blurb}
             </p>
           )}
-          <TranscriptAudio audio={t.audio} slug={t.slug} />
+          <TranscriptAudio audio={t.audio} slug={t.slug} audioRef={audioRef} />
           {t.source && (
             <p className="text-xs mt-4 dim-50">
               source:{' '}
@@ -136,13 +158,37 @@ export default function TranscriptPage() {
             </p>
           )}
           <p className="text-xs mt-4 dim-35" style={{ lineHeight: '1.6' }}>
-            Auto-transcribed and lightly cleaned for readability — timestamps,
-            stutters and filler words removed, wording otherwise unchanged.
-            Errors are the machine&apos;s.
+            Auto-transcribed and lightly cleaned for readability — stutters and
+            filler words removed, wording otherwise unchanged.
+            {hasTimestamps && canSeek ? ' Click any timestamp to jump the audio player.' : ''}
+            {' '}Errors are the machine&apos;s.
           </p>
         </header>
 
-        <article style={{ maxWidth: '680px' }}>
+        <article className="w-full">
+          {t.image && (
+            <figure
+              className="mb-6 md:float-right md:ml-8 md:mb-5 md:w-72 lg:w-80"
+              style={{
+                border: '1px solid rgba(232, 232, 232, 0.14)',
+                padding: '10px',
+                backgroundColor: 'rgba(232, 232, 232, 0.02)',
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={t.image.dataUrl}
+                alt={t.image.alt}
+                className="block w-full h-auto"
+              />
+              {t.image.caption && (
+                <figcaption className="text-xs dim-45 mt-2" style={{ lineHeight: '1.5' }}>
+                  {t.image.caption}
+                </figcaption>
+              )}
+            </figure>
+          )}
+
           {t.turns.map((turn, ti) => (
             <div key={ti} id={`t${ti}`} className="mb-7" style={{ scrollMarginTop: '80px' }}>
               {turn.speaker && (
@@ -155,20 +201,56 @@ export default function TranscriptPage() {
                   {turn.speaker}
                 </p>
               )}
-              {turn.paras.map((p, pi) => (
-                <p
-                  key={pi}
-                  className="text-sm dim-85 mb-3"
-                  style={{ lineHeight: '1.75' }}
-                >
-                  {p}
-                </p>
-              ))}
+              {turn.paras.map((rawPara, pi) => {
+                const text = typeof rawPara === 'string' ? rawPara : rawPara.text;
+                const ts = typeof rawPara === 'object' ? rawPara.ts : null;
+                const sec = typeof rawPara === 'object' ? rawPara.sec : null;
+                return (
+                  <p
+                    key={pi}
+                    className="text-sm dim-85 mb-3"
+                    style={{ lineHeight: '1.75' }}
+                  >
+                    {ts && canSeek && sec != null && (
+                      <button
+                        type="button"
+                        onClick={() => seekTo(sec)}
+                        title={`Jump audio to ${ts}`}
+                        className="btn-text text-xs dim-45 mr-2.5"
+                        style={{ letterSpacing: '0.02em' }}
+                      >
+                        [{ts}]
+                      </button>
+                    )}
+                    {ts && !canSeek && ytUrl && sec != null && (
+                      <a
+                        href={`${ytUrl}&t=${sec}s`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={`Open video at ${ts}`}
+                        className="text-xs dim-45 mr-2.5"
+                        style={{ letterSpacing: '0.02em' }}
+                      >
+                        [{ts}]
+                      </a>
+                    )}
+                    {ts && !canSeek && !ytUrl && (
+                      <span
+                        className="text-xs dim-45 mr-2.5"
+                        style={{ letterSpacing: '0.02em' }}
+                      >
+                        [{ts}]
+                      </span>
+                    )}
+                    {text}
+                  </p>
+                );
+              })}
             </div>
           ))}
         </article>
 
-        <div className="mt-12 mb-4">
+        <div className="clear-both mt-12 mb-4">
           <Link href="/113isms" className="text-xs dim-50">
             [&larr; back to 113isms]
           </Link>

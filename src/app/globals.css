@@ -128,7 +128,7 @@ img.block, .block { display: block; }
 .audio-shell {
   border: 1px solid rgba(232, 232, 232, 0.12);
   padding: 16px;
-  max-width: 680px;
+  width: 100%;
 }
 .audio-native {
   width: 100%;
