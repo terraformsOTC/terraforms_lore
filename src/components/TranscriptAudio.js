@@ -11,7 +11,7 @@ function meta(audio) {
   return [audio.durationLabel, audio.sizeLabel].filter(Boolean).join(' · ');
 }
 
-export default function TranscriptAudio({ audio, slug }) {
+export default function TranscriptAudio({ audio, slug, audioRef }) {
   if (!audio) return null;
 
   // --- external host (e.g. the original podcast) ----------------------------
@@ -42,7 +42,7 @@ export default function TranscriptAudio({ audio, slug }) {
     return (
       <div className="audio-shell mb-8">
         {/* eslint-disable-next-line jsx-a11y/media-has-caption */}
-        <audio className="audio-native" controls preload="none" src={src} />
+        <audio ref={audioRef} className="audio-native" controls preload="none" src={src} />
         <div className="flex items-center justify-between mt-3 text-xs">
           <a
             href={src}

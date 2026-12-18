@@ -9,9 +9,9 @@ import { getCachedSession, restoreSession } from './vault';
 
 function SectionHeading({ label, blurb }) {
   return (
-    <div className="mb-8" style={{ borderTop: '1px solid rgba(232, 232, 232, 0.12)', paddingTop: '14px' }}>
-      <h2 className="text-sm" style={{ letterSpacing: '0.06em' }}>{label}</h2>
-      {blurb && <p className="text-xs mt-1 dim-45" style={{ lineHeight: '1.6' }}>{blurb}</p>}
+    <div className="mb-8" style={{ borderTop: '1px solid rgba(232, 232, 232, 0.14)', paddingTop: '18px' }}>
+      <h2 className="text-2xl" style={{ letterSpacing: '0.03em' }}>{label}</h2>
+      {blurb && <p className="text-sm mt-2 dim-45" style={{ lineHeight: '1.6' }}>{blurb}</p>}
     </div>
   );
 }
@@ -51,42 +51,56 @@ export default function OneThirteenismsPage() {
     <div className="content-wrapper">
       <Header />
       <main className="flex-1 px-6">
-        <h1 className="text-3xl mb-2">113isms</h1>
-        <p className="text-sm mb-14 dim-70" style={{ maxWidth: '640px', lineHeight: '1.6' }}>
-          Recordings, quotes and influences from the Mathcastles co-founder.
-          Scavenged and recorded from various sources.
+        <h1 className="text-4xl mb-3">113isms</h1>
+        <p className="text-sm mb-14 dim-70" style={{ lineHeight: '1.6' }}>
+          Recordings, quotes, and influences from the Mathcastles co-founder.
+          Scavenged from various sources, thank you to those who have shared stuff with me.
         </p>
 
-        <div style={{ maxWidth: '720px' }}>
+        <div>
           {/* 1 — audio recordings & transcripts ------------------------------ */}
           <section className="mb-16">
             <SectionHeading
               label="audio recordings & transcripts"
-              blurb="Full conversations — play the recording and read along, or open the transcript on its own page."
+              blurb="Full conversations — open any title to listen and read the transcript."
             />
             <ul className="flex flex-col">
               {transcriptIndex.map((t) => {
                 const href = `/113isms/transcripts/${t.slug}`;
+                const audioTag = t.audio
+                  ? t.audio.external
+                    ? 'external audio'
+                    : '▶ audio'
+                  : 'transcript only';
                 return (
-                  <li key={t.slug} className="mb-9">
-                    <p className="text-xs mb-1 dim-50" style={{ letterSpacing: '0.04em' }}>
-                      {t.kind} &middot; {t.date}
-                    </p>
-                    <h3 className="text-lg mb-2">
-                      <Link href={href}>{t.title}</Link>
-                    </h3>
-                    {t.blurb && (
-                      <p className="text-sm mb-2 dim-70" style={{ lineHeight: '1.6' }}>
-                        {t.blurb}
-                      </p>
+                  <li key={t.slug} className="mb-10 flex items-start gap-5">
+                    {t.thumb && (
+                      /* eslint-disable-next-line @next/next/no-img-element */
+                      <img
+                        src={t.thumb}
+                        alt={t.thumbAlt || t.title}
+                        className="block w-20 h-20 sm:w-24 sm:h-24 object-cover shrink-0"
+                        style={{ border: '1px solid rgba(232, 232, 232, 0.14)' }}
+                      />
                     )}
-                    <Link
-                      href={href}
-                      className="inline-block text-xs dim-65"
-                      style={{ textDecoration: 'underline', textUnderlineOffset: '2px' }}
-                    >
-                      {t.audio ? '▶ listen + read transcript' : 'read transcript'} &rarr;
-                    </Link>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-xs mb-1 dim-50" style={{ letterSpacing: '0.04em' }}>
+                        {t.kind} &middot; {t.date} &middot; {audioTag}
+                      </p>
+                      <h3 className="text-lg mb-2">
+                        <Link
+                          href={href}
+                          style={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}
+                        >
+                          {t.title} &rarr;
+                        </Link>
+                      </h3>
+                      {t.blurb && (
+                        <p className="text-sm dim-70" style={{ lineHeight: '1.65' }}>
+                          {t.blurb}
+                        </p>
+                      )}
+                    </div>
                   </li>
                 );
               })}
