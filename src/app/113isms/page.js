@@ -1,10 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import Link from 'next/link';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import UnlockForm from './UnlockForm';
-import { restoreSession } from './vault';
+import { getCachedSession, restoreSession } from './vault';
 
 function SectionHeading({ label, blurb }) {
   return (
@@ -16,10 +17,11 @@ function SectionHeading({ label, blurb }) {
 }
 
 export default function OneThirteenismsPage() {
-  const [data, setData] = useState(null);
-  const [checked, setChecked] = useState(false);
+  const [data, setData] = useState(() => getCachedSession());
+  const [checked, setChecked] = useState(() => Boolean(getCachedSession()));
 
   useEffect(() => {
+    if (data) return undefined;
     let active = true;
     restoreSession().then((restored) => {
       if (!active) return;
@@ -29,7 +31,7 @@ export default function OneThirteenismsPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [data]);
 
   if (!data) {
     return (
@@ -52,8 +54,7 @@ export default function OneThirteenismsPage() {
         <h1 className="text-3xl mb-2">113isms</h1>
         <p className="text-sm mb-14 dim-70" style={{ maxWidth: '640px', lineHeight: '1.6' }}>
           Recordings, quotes and influences from the Mathcastles co-founder.
-          Sourced manually from Twitter spaces I&apos;ve listened in on and podcast
-          appearances.
+          Scavenged and recorded from various sources.
         </p>
 
         <div style={{ maxWidth: '720px' }}>
@@ -72,20 +73,20 @@ export default function OneThirteenismsPage() {
                       {t.kind} &middot; {t.date}
                     </p>
                     <h3 className="text-lg mb-2">
-                      <a href={href}>{t.title}</a>
+                      <Link href={href}>{t.title}</Link>
                     </h3>
                     {t.blurb && (
                       <p className="text-sm mb-2 dim-70" style={{ lineHeight: '1.6' }}>
                         {t.blurb}
                       </p>
                     )}
-                    <a
+                    <Link
                       href={href}
                       className="inline-block text-xs dim-65"
                       style={{ textDecoration: 'underline', textUnderlineOffset: '2px' }}
                     >
                       {t.audio ? '▶ listen + read transcript' : 'read transcript'} &rarr;
-                    </a>
+                    </Link>
                   </li>
                 );
               })}
@@ -101,13 +102,13 @@ export default function OneThirteenismsPage() {
             {quoteGroups.map((group) => (
               <div key={group.source} className="mb-11">
                 {group.transcript ? (
-                  <a
+                  <Link
                     href={`/113isms/transcripts/${group.transcript}`}
                     className="inline-block text-xs mb-4 dim-65"
                     style={{ letterSpacing: '0.04em', textDecoration: 'underline', textUnderlineOffset: '2px' }}
                   >
                     {group.source} &rarr;
-                  </a>
+                  </Link>
                 ) : (
                   <p className="text-xs mb-4 dim-50" style={{ letterSpacing: '0.04em' }}>
                     {group.source}
