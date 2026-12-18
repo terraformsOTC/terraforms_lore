@@ -195,6 +195,8 @@ const DREAMS = [
     note: "A Pepe dreamt onto a [Pepo](/zones/pepo) parcel, by the wallet that marked Terraforms' first birthday on [#9379](/dreams/9379) four days earlier." },
   { tx: '0xaa2776b4645a695d353b59c345aed316b4abf0200e588f22975bca064b123fd8', title: '101 = 5', category: 'milestones',
     note: "Terraforms' fifth birthday, marked on the day: 101, five in binary, on a [Mecha](/zones/mecha) parcel in biome 58, which draws in only 0, 1 and a dot. Dreamt by [artibian](https://x.com/artibian0x), who tells the story behind it in [Terraforms: Creation Within Creation](https://x.com/artibian0x/status/2134015124604334199)." },
+  { tx: '0x11ac4a11b414b65a500168a6f830a1757deb87a543c2e29484f76f3e97d8540f', title: '5 years today', slug: '1955-5-years', category: 'milestones',
+    note: 'Terraforms\' fifth birthday, marked on the day: a 5 inside a one-cell border, with "5 years today." inscribed in the grain around it, made with [Terraform Mandala Seal](https://www.terraformmandala.xyz/seal). [Read the inscription](https://www.terraformmandala.xyz/seal/decode/1955/26650344). [Post on X](https://x.com/TerraformsOTC/status/2133557402641535196).' },
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
