@@ -1765,7 +1765,8 @@
    "99999999999999999999999999999999",
    "99999999999999999999999999999999"
   ],
-  "category": "milestones"
+  "category": "milestones",
+  "note": "Dreamt over ten days later; [reinstated](/dreams/1955-logo) on 18 December 2026."
  },
  {
   "slug": "22-rose",
@@ -3888,6 +3889,58 @@
    "02333222228888888888883332332220",
    "02223333332222233232232323323320",
    "03222222222233323333222322222320",
+   "00000000000000000000000000000000"
+  ]
+ },
+ {
+  "slug": "1955-logo",
+  "title": "Mathcastles logo, reinstated",
+  "category": "milestones",
+  "note": "The Mathcastles logo, back on the parcel where it was [first dreamt in 2022](/dreams/1955) and dreamt over ten days later. Drawn again inside a one-cell border, with \"VOCATUS ATQUE NON VOCATUS DEUS ADERIT\" (\"called or not called, God will be present\") inscribed in the grain, made with [Terraform Mandala Seal](https://www.terraformmandala.xyz/seal). [Read the inscription](https://www.terraformmandala.xyz/seal/decode/1955/26658056). On the Mathcastles Discord, 113 said the logo is a character made before Mathcastles: \"something that might be simple to draw that could be re-used\", \"one that presumably anyone could easily doodle\", wanted during years of AI art (2016–2020). 113 drew it into early versions of an EVM demake of the VR drawing app Quill, once Mathcastles' potential first project, and later started to retcon the idea of a Minotaur onto it.",
+  "tokenId": 1955,
+  "tx": "0x65faa3598cd4cb036d2d7bae7f23a279e5db283b51a0337d1af37b2a079d01b1",
+  "block": 26658056,
+  "time": "2026-12-18T15:13:47.000Z",
+  "dreamer": "0xb489fdf7c124d2c9338d9b0c55dc29fa6bb44d7f",
+  "ens": "terraformsotc.eth",
+  "zone": "Alto",
+  "biome": 69,
+  "level": 17,
+  "chroma": "Flow",
+  "origin": true,
+  "renderer": "v2",
+  "rows": [
+   "00000000000000000000000000000000",
+   "04343443343444444333444344443330",
+   "03344344488348344833834843434440",
+   "04343383338338844848438433884440",
+   "04488388448343334443343438844440",
+   "04348348443888888888883488434440",
+   "03434834488999999999998433438430",
+   "03383343899999999999999834488330",
+   "03484348988888999988889984484340",
+   "03448389899899899898998984444340",
+   "03344389899899899898998998448830",
+   "03344489988888999988889998488340",
+   "03433889999999999999999998343430",
+   "04883899889998999998999983334330",
+   "03383388889988999988999833834330",
+   "04338889988889899898898348843340",
+   "04448848998899898999888488343430",
+   "03333334888888888888384834443330",
+   "03333334343443438443343343444430",
+   "03344488888833434443888888333330",
+   "04433433888883434348888833434340",
+   "03344343444434388834443343434330",
+   "03333344443833883444388888333440",
+   "04334444888883883888338343334430",
+   "04433433433833388898834343334440",
+   "03443333443334389889833333434430",
+   "04343334444343889988843434333330",
+   "04334333333348899983333444433330",
+   "03444434333348999884333343443440",
+   "03333443444448888833344434444430",
+   "03344333334344343443344333443440",
    "00000000000000000000000000000000"
   ]
  }
