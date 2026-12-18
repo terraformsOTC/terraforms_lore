@@ -57,7 +57,8 @@ const DREAMS = [
   { tx: '0x7f21b9224c4d80807dd5bdafe2d1e6fd615633968c9859d612ad7e858045085a', title: 'Eye of Horus', category: 'art' },
   { tx: '0x8711b96d3f31055dead04c94ae8874f4cf1aa36fc0651aff54cb02f5bfca8186', title: '2022', category: 'milestones',
     note: "Someone, somewhere decided to mark the new year on their parcel. There's something intimate and very human about this gesture." },
-  { tx: '0x90360e3e6658b650d162181b38ea03ed1577633fa6b7d0cf9f688c7322fea5e0', title: 'Mathcastles logo', category: 'milestones' },
+  { tx: '0x90360e3e6658b650d162181b38ea03ed1577633fa6b7d0cf9f688c7322fea5e0', title: 'Mathcastles logo', category: 'milestones',
+    note: 'Dreamt over ten days later; [reinstated](/dreams/1955-logo) on 18 December 2026.' },
   { tx: '0xbd92da93af507204e12f4a4651c977aff864d231039656d0743dcf946d8782c6', title: 'HyperCastle', category: 'milestones' },
   // v2 was registered at 00:21:23 UTC on 2023-12-24 (block 18852041); 113 moved #5120 and
   // #2 onto it at 00:21:47 (the first switch) and #5867 at 01:57:47 in a batch of 118.
@@ -197,6 +198,8 @@ const DREAMS = [
     note: "Terraforms' fifth birthday, marked on the day: 101, five in binary, on a [Mecha](/zones/mecha) parcel in biome 58, which draws in only 0, 1 and a dot. Dreamt by [artibian](https://x.com/artibian0x), who tells the story behind it in [Terraforms: Creation Within Creation](https://x.com/artibian0x/status/2134015124604334199)." },
   { tx: '0x11ac4a11b414b65a500168a6f830a1757deb87a543c2e29484f76f3e97d8540f', title: '5 years today', slug: '1955-5-years', category: 'milestones',
     note: 'Terraforms\' fifth birthday, marked on the day: a 5 inside a one-cell border, with "5 years today." inscribed in the grain around it, made with [Terraform Mandala Seal](https://www.terraformmandala.xyz/seal). [Read the inscription](https://www.terraformmandala.xyz/seal/decode/1955/26650344). [Post on X](https://x.com/TerraformsOTC/status/2133557402641535196).' },
+  { tx: '0x65faa3598cd4cb036d2d7bae7f23a279e5db283b51a0337d1af37b2a079d01b1', title: 'Mathcastles logo, reinstated', slug: '1955-logo', category: 'milestones',
+    note: 'The Mathcastles logo, back on the parcel where it was [first dreamt in 2022](/dreams/1955) and dreamt over ten days later. Drawn again inside a one-cell border, with "VOCATUS ATQUE NON VOCATUS DEUS ADERIT" ("called or not called, God will be present") inscribed in the grain, made with [Terraform Mandala Seal](https://www.terraformmandala.xyz/seal). [Read the inscription](https://www.terraformmandala.xyz/seal/decode/1955/26658056). On the Mathcastles Discord, 113 said the logo is a character made before Mathcastles: "something that might be simple to draw that could be re-used", "one that presumably anyone could easily doodle", wanted during years of AI art (2016–2020). 113 drew it into early versions of an EVM demake of the VR drawing app Quill, once Mathcastles\' potential first project, and later started to retcon the idea of a Minotaur onto it.' },
 ];
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
