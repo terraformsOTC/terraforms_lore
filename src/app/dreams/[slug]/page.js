@@ -56,7 +56,7 @@ export default async function DreamPage({ params }) {
         </div>
         <p className={`text-sm dim-55 ${d.note ? 'mb-6' : 'mb-10'}`}>dreamt on #{d.tokenId} · {dreamDate(d.time)}</p>
         {d.note && (
-          <p className="text-sm mb-10 dim-80" style={{ lineHeight: '1.7', whiteSpace: 'pre-line', maxWidth: '70ch' }}>{renderWithLinks(d.note)}</p>
+          <p className="text-sm mb-10 dim-80" style={{ lineHeight: '1.7', whiteSpace: 'pre-line', maxWidth: 960 }}>{renderWithLinks(d.note)}</p>
         )}
 
         <div className="grid gap-10 mb-12" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(277px, 1fr))', maxWidth: 960 }}>
