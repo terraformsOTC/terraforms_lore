@@ -45,8 +45,10 @@ export default async function DreamsPage() {
 
         <section className="mb-16">
           <h2 className="text-sm mb-4 dim-55">on display</h2>
-          <div className="grid gap-10" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(277px, 1fr))', maxWidth: 960 }}>
-            <div className="flex flex-col gap-3" style={{ maxWidth: 400 }}>
+          {/* Three equal blocks on a wide screen: the render, the title and note, the record
+              (2026-12-19: the record under the note ran down past the render). Stacked below lg. */}
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start">
+            <div className="flex flex-col gap-3 w-full max-w-[400px] lg:max-w-none">
               <DreamFrame dream={shown} eager />
               <ExportGifButton
                 slug={shown.slug}
@@ -79,8 +81,10 @@ export default async function DreamsPage() {
                 )}
               </div>
               {shown.note && (
-                <p className="text-sm mb-6 dim-80" style={{ lineHeight: '1.7', whiteSpace: 'pre-line', maxWidth: '60ch' }}>{renderWithLinks(shown.note)}</p>
+                <p className="text-sm dim-80" style={{ lineHeight: '1.7', whiteSpace: 'pre-line' }}>{renderWithLinks(shown.note)}</p>
               )}
+            </div>
+            <div>
               <DreamFacts dream={shown} live={live} />
               <Link href={`/dreams/${shown.slug}`} className="inline-block text-xs mt-5 dim-55">heightmap and the parcel today →</Link>
             </div>
