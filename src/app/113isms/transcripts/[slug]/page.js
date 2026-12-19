@@ -168,7 +168,7 @@ export default function TranscriptPage() {
         <article className="w-full">
           {t.image && (
             <figure
-              className="mb-6 md:float-right md:ml-8 md:mb-5 md:w-72 lg:w-80"
+              className="mb-6 md:float-right md:ml-8 md:mb-5 md:w-[420px] lg:w-[480px]"
               style={{
                 border: '1px solid rgba(232, 232, 232, 0.14)',
                 padding: '10px',
@@ -210,10 +210,10 @@ export default function TranscriptPage() {
                   <Fragment key={pi}>
                     {inlineImg && (
                       <figure
-                        className="my-4 md:my-1 md:float-right md:clear-right md:ml-8 md:mb-5 md:w-64 lg:w-72"
+                        className="my-5 md:my-1 md:float-right md:clear-right md:ml-8 md:mb-6 md:w-96 lg:w-[432px]"
                         style={{
                           border: '1px solid rgba(232, 232, 232, 0.14)',
-                          padding: '8px',
+                          padding: '10px',
                           backgroundColor: 'rgba(232, 232, 232, 0.02)',
                         }}
                       >
