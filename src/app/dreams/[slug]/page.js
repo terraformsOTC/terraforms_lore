@@ -42,25 +42,10 @@ export default async function DreamPage({ params }) {
       <Header />
       <main className="flex-1 px-6">
         <Link href="/dreams" className="text-xs dim-55">← notable dreams</Link>
-        <div className="flex items-center gap-3 flex-wrap mt-4 mb-2">
-          <h1 className="text-3xl">{d.title}</h1>
-          {d.selfReferential && (
-            <span
-              className="text-xs px-1 shrink-0"
-              style={{ color: '#34d399', border: '1px solid rgba(52, 211, 153, 0.45)' }}
-              title="References the zone of the parcel it was dreamt on"
-            >
-              self-referential
-            </span>
-          )}
-        </div>
-        <p className={`text-sm dim-55 ${d.note ? 'mb-6' : 'mb-10'}`}>dreamt on #{d.tokenId} · {dreamDate(d.time)}</p>
-        {d.note && (
-          <p className="text-sm mb-10 dim-80" style={{ lineHeight: '1.7', whiteSpace: 'pre-line', maxWidth: 960 }}>{renderWithLinks(d.note)}</p>
-        )}
-
-        <div className="grid gap-10 mb-12" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(277px, 1fr))', maxWidth: 960 }}>
-          <div className="flex flex-col gap-3" style={{ maxWidth: 360 }}>
+        {/* Three equal blocks on a wide screen, as the gallery's dream on display (2026-12-21): the render,
+            the title and note, the record. Stacked below lg, title and note first as before. */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start mt-4 mb-12">
+          <div className="flex flex-col gap-3 w-full max-w-[400px] lg:max-w-none">
             <DreamFrame dream={d} eager />
             <ExportGifButton
               slug={d.slug}
@@ -69,12 +54,30 @@ export default async function DreamPage({ params }) {
               isOrigin={Boolean(d.origin)}
             />
           </div>
+          <div className="order-first lg:order-none">
+            <div className="flex items-center gap-3 flex-wrap mb-2">
+              <h1 className="text-3xl">{d.title}</h1>
+              {d.selfReferential && (
+                <span
+                  className="text-xs px-1 shrink-0"
+                  style={{ color: '#34d399', border: '1px solid rgba(52, 211, 153, 0.45)' }}
+                  title="References the zone of the parcel it was dreamt on"
+                >
+                  self-referential
+                </span>
+              )}
+            </div>
+            <p className={`text-sm dim-55 ${d.note ? 'mb-6' : ''}`}>dreamt on #{d.tokenId} · {dreamDate(d.time)}</p>
+            {d.note && (
+              <p className="text-sm dim-80" style={{ lineHeight: '1.7', whiteSpace: 'pre-line' }}>{renderWithLinks(d.note)}</p>
+            )}
+          </div>
           <div>
             <DreamFacts dream={d} live={live} />
           </div>
         </div>
 
-        <div className="grid gap-10 mb-16" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(277px, 1fr))', maxWidth: 960 }}>
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-10 mb-16 items-start">
           <div>
             <h2 className="text-sm mb-3">heightmap</h2>
             <HeightmapGrid rows={d.rows} />
