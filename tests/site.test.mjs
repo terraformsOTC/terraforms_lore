@@ -12,7 +12,7 @@ const dreams = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/data/dreams.json'
 const { DREAM_CATEGORIES } = await import(path.join(ROOT, 'src/data/dreamCategories.js'));
 const { zones } = await import(path.join(ROOT, 'src/data/zones.js'));
 const { biomes, biomePages } = await import(path.join(ROOT, 'src/data/biomes.js'));
-const { parseDreamState } = await import(path.join(ROOT, 'src/lib/canvasRenderer.js'));
+const { parseParcel } = await import(path.join(ROOT, 'src/lib/canvasRenderer.js'));
 const nextConfig = require(path.join(ROOT, 'next.config.js'));
 
 test('every dream has matching HTML render, WebP poster, and matches next.config dreamRenderHeaders', async () => {
@@ -119,7 +119,7 @@ test('GIF exporter parser handles every dream HTML and CSP allows data: fonts', 
 
   for (const d of dreams) {
     const html = fs.readFileSync(path.join(ROOT, 'public/dreams', `${d.slug}.html`), 'utf8');
-    const state = parseDreamState(html, { isOrigin: Boolean(d.origin), heightmap: d.rows.join('') });
+    const state = parseParcel(html, { isOrigin: Boolean(d.origin), heightmap: d.rows.join('') });
     assert.ok(state.fontFaces.length >= 1, `${d.slug}: expected embedded @font-face`);
     assert.equal(state.constants.version, d.renderer, `${d.slug}: renderer version mismatch`);
     assert.ok(Number.isFinite(state.constants.SEED), `${d.slug}: missing SEED`);

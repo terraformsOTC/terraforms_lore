@@ -1,17 +1,22 @@
-// Canvas re-render of the on-chain parcel animation (ported from Terraform Mandala).
+// Canvas re-render of the on-chain parcel animation.
 //
 // The on-chain HTML drives the visual via two independent loops:
 //
-//   1. CSS keyframe color cycling — a subset of the a–j classes animate their
-//      color via @keyframes x with staggered delays (either `linear alternate
-//      both infinite` for Flow/smooth Pulse or `steps(1) infinite` for
-//      Hyper/stepped Pulse). The other classes hold their static color.
+//   1. CSS keyframe color cycling — a subset of the a–j classes (typically
+//      b, f, g, h) animate their color via @keyframes x with staggered delays
+//      and `alternate` direction. The other classes hold their static color.
 //
 //   2. JS terraLoop character cycling — every animation frame, the displayed
-//      character per cell is recomputed from `airship = 0.1 * timeMs`.
+//      character per cell is recomputed. For non-zero-height cells:
+//        charIndex = floor(airship * 0.15 - h) % charSet.length
+//      For zero-height cells the index depends on cell position + airship.
+//      charSet = BIOMECODE.concat(patternBlade); patternBlade is a Unicode
+//      block-character pattern picked from bladeRailSequencer by (BIOME+SEED).
+//      Both fonts (MathcastlesRemix-Regular and -Extra) shape the block chars
+//      into full-cell colored rectangles — that's where the big bars come from.
 //
 // `prepareRenderer(html)` parses everything from the on-chain HTML and loads
-// the embedded fonts via the FontFace API. `renderFrame(ctx, state, heightmap, t)`
+// both fonts via the FontFace API. `renderFrame(ctx, state, heightmap, t)`
 // paints one frame at simulated page-time `t` (ms since "page load").
 
 import { ORIGIN_UNI } from './originGlyphs.js';
@@ -30,8 +35,8 @@ function decodeEntity(raw) {
 }
 
 // Pull every @font-face url(data:...) out of the HTML so we can load them all.
-// The on-chain doc declares 'MathcastlesRemix-Regular' (in static <style>) and,
-// on v2, 'MathcastlesRemix-Extra' (injected by the script via extraFont).
+// The on-chain doc declares two: 'MathcastlesRemix-Regular' (in the static
+// <style>) and 'MathcastlesRemix-Extra' (injected by the script via extraFont).
 function extractFontFaces(html) {
   if (!html) return [];
   const faces = [];
@@ -45,6 +50,7 @@ function extractFontFaces(html) {
       faces.push({ family: famMatch[1].trim(), dataUrl: urlMatch[1].trim() });
     }
   }
+  // Some font URLs are injected via the script as a template literal — pick those up too.
   const extraRe = /font-family\s*:\s*['"]?([^'";]+)['"]?[^}]*url\(\s*(data:[^)]+)\s*\)/g;
   while ((m = extraRe.exec(html)) !== null) {
     const family = m[1].trim();
@@ -57,6 +63,12 @@ function extractFontFaces(html) {
 
 async function loadFonts(faces, fontPx = 14) {
   if (typeof document === 'undefined' || typeof FontFace === 'undefined') return [];
+  // Also inject @font-face rules into the document via a <style> tag. Canvas
+  // text rendering goes through the CSS font selection pipeline, and some
+  // browsers are flakier about picking up FontFace-API-only fonts in
+  // ctx.fillText than they are about picking up CSS @font-face rules. Having
+  // both belt-and-suspenders eliminates the per-char fallback to system fonts
+  // that produced thin/emoji glyphs in the GIF.
   injectFontFaceStyle(faces);
 
   const loaded = [];
@@ -64,30 +76,47 @@ async function loadFonts(faces, fontPx = 14) {
     let alreadyLoaded = false;
     for (const existing of document.fonts) {
       const fam = existing.family.replace(/^['"]|['"]$/g, '');
-      if (fam === f.family && existing.status === 'loaded') {
-        alreadyLoaded = true;
-        break;
-      }
+      if (fam === f.family && existing.status === 'loaded') { alreadyLoaded = true; break; }
     }
     if (alreadyLoaded) { loaded.push(f.family); continue; }
     try {
-      // Omit format hint: the on-chain HTML declares format('woff') on woff2 bytes.
+      // Important: pass just `url(data:...)` with NO format hint. The on-chain
+      // HTML declares `format('woff')` even though the bytes are actually woff2
+      // — if we propagate that mismatched hint here, strict browsers reject the
+      // load. Letting the browser sniff the magic bytes always works.
       const face = new FontFace(f.family, `url(${f.dataUrl})`);
       await face.load();
       document.fonts.add(face);
       loaded.push(f.family);
     } catch (err) {
       if (typeof console !== 'undefined') {
-        console.warn(`[dreams-gif] FontFace load failed for ${f.family}:`, err);
+        console.warn(`[mandala] FontFace load failed for ${f.family}:`, err);
       }
     }
   }
+  // Prime each family at the exact size we'll render with, then await
+  // document.fonts.ready. Without this the first ctx.fillText can still hit
+  // the monospace fallback even when the FontFace is registered. Also verify
+  // with .check() and warn so devtools shows when a glyph load was missed.
   if (document.fonts && document.fonts.load) {
     await Promise.all(loaded.map((fam) =>
       document.fonts.load(`${fontPx}px "${fam}"`).catch(() => {})
     ));
     try { await document.fonts.ready; } catch { /* ignore */ }
+    if (typeof console !== 'undefined') {
+      for (const fam of loaded) {
+        if (!document.fonts.check(`${fontPx}px "${fam}"`)) {
+          console.warn(`[mandala] font "${fam}" still not ready at ${fontPx}px after load`);
+        }
+      }
+    }
   }
+  // Force a real DOM paint with both fonts at the target size. Canvas's font
+  // selection pipeline in some browsers (notably WebKit) doesn't fully pick
+  // up document.fonts entries until they've been used in actual layout —
+  // FontFace.load() + document.fonts.ready isn't enough on its own. Without
+  // this probe, ctx.fillText silently falls back to system monospace for the
+  // big block glyphs even though .check() reports the font as loaded.
   if (loaded.length) probeFonts(loaded, fontPx);
   return loaded;
 }
@@ -96,6 +125,8 @@ function probeFonts(families, fontPx) {
   const probe = document.createElement('div');
   probe.setAttribute('aria-hidden', 'true');
   probe.style.cssText = 'position:absolute;left:-9999px;top:-9999px;visibility:hidden;pointer-events:none;';
+  // Render a sample of glyphs MathcastlesRemix-Regular and -Extra each need
+  // to shape: ASCII chars Regular handles, plus block-element chars Extra owns.
   const sample = '0123456789.-^/▰▱░▒▓█▀▆▟▙';
   for (const fam of families) {
     const line = document.createElement('div');
@@ -104,6 +135,8 @@ function probeFonts(families, fontPx) {
     probe.appendChild(line);
   }
   document.body.appendChild(probe);
+  // Force layout — getBoundingClientRect triggers font selection + glyph
+  // shaping for everything inside the probe.
   probe.getBoundingClientRect();
   document.body.removeChild(probe);
 }
@@ -116,11 +149,13 @@ function injectFontFaceStyle(faces) {
   if (!toInject.length) return;
   if (!_injectedStyleEl || !_injectedStyleEl.isConnected) {
     _injectedStyleEl = document.createElement('style');
-    _injectedStyleEl.setAttribute('data-dreams-fonts', '');
+    _injectedStyleEl.setAttribute('data-mandala-fonts', '');
     document.head.appendChild(_injectedStyleEl);
   }
   let css = _injectedStyleEl.textContent || '';
   for (const f of toInject) {
+    // Mirror loadFonts: omit format hint to avoid the woff/woff2 mismatch
+    // that strict browsers use to skip src candidates.
     css += `@font-face{font-family:'${f.family}';font-display:block;src:url(${f.dataUrl});}\n`;
     _injectedFamilies.add(f.family);
   }
@@ -128,6 +163,9 @@ function injectFontFaceStyle(faces) {
 }
 
 function parseKeyframes(html) {
+  // @keyframes x{ 0%{color:#xxx} 10%{...} ... } — nested braces, so regex
+  // can't cleanly match the whole block. Find the opening, balance braces
+  // forward to find the matching close, then scan the body for stops.
   const start = html.match(/@keyframes\s+x\s*\{/);
   if (!start) return [];
   let i = start.index + start[0].length;
@@ -152,9 +190,11 @@ function parseKeyframes(html) {
   return stops;
 }
 
-function parseClassAnimations(html) {
-  // Matches both alternating smooth rules (.X{animation:x 8000ms 2000ms linear alternate both infinite;})
-  // and stepped Hyper/Pulse rules (.X{animation:x 300ms 120ms steps(1) infinite;}).
+export function parseClassAnimations(html) {
+  // Matches both smooth alternating rules (.X{animation:x 8000ms 2000ms linear alternate both infinite;})
+  // and stepped Hyper/Pulse rules (.X{animation:x 300ms 120ms steps(1) infinite;}), where omitting
+  // animation-direction defaults to `normal`. Some on-chain renderers also patch
+  // animation-timing-function: steps(1) via cssMod; we apply that patch below based on CHROMA/ZONE.
   const animClasses = {};
   const re = /\.([a-j])\s*\{\s*animation\s*:\s*x\s+(\d+)ms\s+(\d+)ms\s+(linear|steps\(\s*\d+\s*\))(?:\s+(alternate|normal))?/g;
   let m;
@@ -170,10 +210,13 @@ function parseClassAnimations(html) {
 }
 
 function parseStaticColors(html) {
+  // Matches .X{color:#xxx} but NOT the @keyframes block. Anchor on the leading dot
+  // and an a–j class char with whitespace tolerance.
   const colors = {};
   const re = /\.([a-j])\s*\{\s*color\s*:\s*(#[0-9a-fA-F]+)\s*[;}]/g;
   let m;
   while ((m = re.exec(html)) !== null) {
+    // skip if inside @keyframes — match prefix immediately before to be sure
     const idx = m.index;
     const prefix = html.slice(Math.max(0, idx - 30), idx);
     if (/@keyframes[^}]*$/.test(prefix)) continue;
@@ -187,16 +230,27 @@ function parseBgColor(html) {
   return m ? m[1] : '#000';
 }
 
+// The v2 contract assigns a per-biome font-size to the .r grid (observed range
+// 9–26px) while the grid rows stay a constant 16px tall. The block/shade glyphs
+// are sized in em and only tile seamlessly when the font fills the cell, so a
+// 16px-font biome (e.g. 52 / token #1966) or a 26px one (biome 17) looks far too
+// small — with visible gaps — if forced to 14px. renderFrame scales this base
+// size to the canvas cell height, so we read the parcel's ACTUAL .r font-size
+// rather than assuming 14. Unminted parcels arrive with .r already patched to
+// their biome's size (see unminted.js), so parsing here is correct for both.
 export function parseBaseFontPx(html) {
   const m = html && html.match(/\.r\s*\{[^}]*?font-size\s*:\s*(\d+)px/);
   const px = m ? Number(m[1]) : 14;
   return px >= 6 && px <= 64 ? px : 14;
 }
 
-function parseIsBold(html) {
+export function parseIsBold(html) {
   return Boolean(html && /\.r\s*\{[^}]*?font-weight\s*:\s*bold/i.test(html));
 }
 
+// V0 doesn't expose BIOMECODE — it builds charSet from the DOM-rendered
+// .a–.i cell content at runtime. Parse those characters straight from the
+// HTML so we can mirror the same construction here.
 function parseChars(html) {
   const chars = {};
   for (const m of html.matchAll(/<p class=['"]([a-j])['"]>([^<]*)<\/p>/g)) {
@@ -206,6 +260,7 @@ function parseChars(html) {
 }
 
 function decodeScriptText(html) {
+  // The <script> contents are HTML-encoded in the on-chain output.
   const m = html.match(/<script[^>]*>([\s\S]*?)<\/script>/);
   if (!m) return '';
   return m[1]
@@ -235,28 +290,42 @@ function parseScriptConstants(scriptText) {
     CHROMA: str(/let\s+CHROMA\s*=\s*['"]([^'"]+)['"]/),
     ZONE: str(/let\s+ZONE\s*=\s*['"]([^'"]+)['"]/),
   };
+  // BIOMECODE = ['0','.','.', ...]
   const bcMatch = scriptText.match(/let\s+BIOMECODE\s*=\s*(\[[^\]]+\])/);
   constants.BIOMECODE = bcMatch ? JSON.parse(bcMatch[1].replace(/'/g, '"')) : [];
+  // bladeRailSequencer = [...]
   const blMatch = scriptText.match(/bladeRailSequencer\s*=\s*(\[[\s\S]*?\]);/);
   constants.bladeRailSequencer = blMatch ? JSON.parse(blMatch[1]) : [];
+  // BIOMECODE is v2-only — its presence is the version tell.
   constants.version = scriptText.includes('BIOMECODE') ? 'v2' : 'v0';
   return constants;
 }
 
-const V0_UNI = ORIGIN_UNI;
+// Reproduce the v0 contract's runtime `charSet` / `mainSet` construction (its
+// daydream and terraformed modes animate alike). V0 builds charSet from the DOM:
+// the glyph of the first cell of each class `.i`..`.a` that some cell has, so a class
+// the heightmap doesn't use adds nothing (`present`, from the heightmap the GIF
+// draws; until 2026-11-17 every class was counted, which put blanks in the cycle of
+// any drawing without all nine heights). Then it appends unicode-block 10-char sets
+// based on origin-ness and SEED ranges.
+const V0_UNI = ORIGIN_UNI; // same 28-entry on-chain `uni` table, shared source of truth
 function v0MakeSet(start) {
   const out = [];
   for (let i = 0; i < 10; i++) out.push(String.fromCharCode(start + i));
   return out;
 }
-
 function buildCharSetsV0(c, chars, isOrigin, heightmap) {
+  // V0 iterates classIds in the order ['i','h','g','f','e','d','c','b','a']
+  // and pushes each present class's textContent into originalChars. Mirror that.
   const order = ['i', 'h', 'g', 'f', 'e', 'd', 'c', 'b', 'a'];
   const present = heightmap ? new Set(Array.from(heightmap, (d) => HEIGHT_TO_CLASS[d.charCodeAt(0) - 48])) : null;
   const originalChars = order.filter((cls) => !present || present.has(cls)).map((cls) => chars[cls] ?? ' ');
   let charSet = [...originalChars];
   const SEED = c.SEED || 0;
   if (isOrigin) {
+    // Origin daydream: every origin parcel appends a unicode-block set (all 28
+    // for high seeds, one seed-picked set otherwise). uni[SEED%28] lands on 48
+    // ('0') for some seeds — that's the digit run seen on origin token pages.
     if (SEED > 9000) {
       for (const u of V0_UNI) charSet = charSet.concat(v0MakeSet(u));
     } else {
@@ -271,6 +340,10 @@ function buildCharSetsV0(c, chars, isOrigin, heightmap) {
   return { charSet, mainSet, drive: 0, coreCharsetLength: originalChars.length };
 }
 
+// Origin-only "extra pattern" weights from the v2 contract's daydream branch:
+// runs of consecutive glyphs drawn from the seed's uni set, the run lengths
+// picked by SEED % 10. This is what gives origin parcels their dense blocks of
+// a single repeated character (e.g. the wall of '2's on token #38).
 const XTRA_COUNT_PATTERNS = [
   [16, 16, 16, 2, 2, 2, 2, 4, 4, 4, 4],
   [16, 32, 8, 16, 2, 2, 2, 2, 4, 4, 4, 4],
@@ -284,6 +357,9 @@ const XTRA_COUNT_PATTERNS = [
   [7, 7, 7, 7],
 ];
 
+// Reproduce the on-chain `charSet` / `mainSet` construction, for the parcel's real
+// antenna. MODE only needs to mark origin parcels here: the on-chain loop treats
+// daydream and terraformed alike.
 function buildCharSets(c, isOrigin) {
   let bCore = c.BIOMECODE.slice();
   if (c.ANTENNA === 0) {
@@ -294,12 +370,15 @@ function buildCharSets(c, isOrigin) {
 
   const originalChars = bCore.slice();
   const SEED = c.SEED || 0;
+  // drive used by the ANTENNA==0 h==0 path.
   let drive = 0.1 + 0.1 * Math.min(Math.max(SEED, 400), 10000) / 10000;
   if (SEED > 9950 && isOrigin) drive = 0.888;
   else if (SEED > 9000 && isOrigin) drive = 0.22;
   else if (SEED > 9950) drive *= 1.1;
 
   if (isOrigin) {
+    // V2_UNI === V0_UNI (same 28-entry table on-chain). Origin parcels build
+    // their seedSet from these unicode-block ranges rather than the blade.
     const V2_UNI = V0_UNI;
     const seedSet = [];
     let isXSeed = false;
@@ -309,6 +388,9 @@ function buildCharSets(c, isOrigin) {
     } else {
       seedSet.push(v0MakeSet(V2_UNI[Math.floor(SEED) % V2_UNI.length]));
     }
+    // xtraPattern: only for the !isXSeed (SEED<=9000) origin case, which is the
+    // common one. Daydream is forced, so the contract's (isDaydream||isTerraformed)
+    // guard always holds here.
     if (!isXSeed) {
       const xtra = [];
       const countPattern = XTRA_COUNT_PATTERNS[SEED % XTRA_COUNT_PATTERNS.length];
@@ -331,6 +413,9 @@ function buildCharSets(c, isOrigin) {
     patternBlade = c.bladeRailSequencer[idx].split('').map((s) => (s === '▰' ? '░' : s));
   }
 
+  // A non-origin parcel adds its blade, or above seed 9950 the seed traits' sets: an
+  // X-Seed (above 9970) all of them, a Y-Seed one, reversed. Those seeds also animate
+  // height 0 from the whole charSet.
   let extra = patternBlade;
   if (SEED > 9970) extra = V0_UNI.flatMap((u) => v0MakeSet(u));
   else if (SEED > 9950) extra = v0MakeSet(V0_UNI[Math.floor(SEED) % 3]).slice().reverse();
@@ -339,13 +424,16 @@ function buildCharSets(c, isOrigin) {
   return { charSet, mainSet, drive, coreCharsetLength: bCore.length };
 }
 
-// Pure DOM-free parser for the on-chain HTML (also used by tests to verify all dreams).
-export function parseDreamState(html, opts = {}) {
+// Everything the animation needs from the parcel's HTML, fonts not loaded yet.
+export function parseParcel(html, opts = {}) {
   if (!html) throw new Error('canvasRenderer: no html supplied');
-  const fontFaces = extractFontFaces(html);
+
   const scriptText = decodeScriptText(html);
   const constants = parseScriptConstants(scriptText);
-  const isOrigin = opts.isOrigin != null ? Boolean(opts.isOrigin) : (constants.MODE === 3 || constants.MODE === 4);
+  // Origin parcels (opts.isOrigin) use an origin mode so the extra origin glyph set is
+  // built; the on-chain loop draws daydream and terraformed the same. ANTENNA stays as
+  // the parcel's HTML has it, as the preview does.
+  const isOrigin = opts.isOrigin ?? (constants.MODE === 3 || constants.MODE === 4);
   constants.MODE = isOrigin ? 3 : 1;
 
   const keyframes = parseKeyframes(html);
@@ -358,6 +446,8 @@ export function parseDreamState(html, opts = {}) {
     ? buildCharSetsV0(constants, parseChars(html), isOrigin, opts.heightmap)
     : buildCharSets(constants, isOrigin);
 
+  // Mirror the on-chain runtime timing-function patch: CHROMA="Flow" + certain
+  // zones flip linear → steps(1). For #1627 (ZONE=Dhampir) the timing stays linear.
   if (
     constants.MODE > 0 &&
     constants.CHROMA === 'Flow' &&
@@ -367,7 +457,7 @@ export function parseDreamState(html, opts = {}) {
   }
 
   return {
-    fontFaces,
+    fontFaces: extractFontFaces(html),
     keyframes,
     animClasses,
     staticColors,
@@ -383,18 +473,18 @@ export function parseDreamState(html, opts = {}) {
 }
 
 export async function prepareRenderer(html, opts = {}) {
-  const parsed = parseDreamState(html, opts);
+  const parsed = parseParcel(html, opts);
+  // Prime fonts at the size we'll actually render with. Browsers cache font
+  // loads per (family, size), so priming at the wrong size can still cause the
+  // first frame to render with fallback while the right-size font loads.
   const fontFamilies = await loadFonts(parsed.fontFaces, opts.primeFontPx || 14);
   return {
     ...parsed,
-    fontFamilies,
-    fontFamilyCss: fontFamilies.length
-      ? fontFamilies.map((f) => `"${f}"`).join(', ') + ', monospace'
-      : 'monospace',
+    fontFamilyCss: [...fontFamilies.map((f) => `"${f}"`), 'monospace'].join(', '),
   };
 }
 
-function parseHexColor(hex) {
+export function parseHexColor(hex) {
   const s = hex.replace('#', '');
   if (s.length === 3) {
     return [
@@ -410,56 +500,86 @@ function parseHexColor(hex) {
   ];
 }
 
-function lerpColor(c1, c2, t) {
-  const a = parseHexColor(c1);
-  const b = parseHexColor(c2);
-  const r = Math.round(a[0] + (b[0] - a[0]) * t);
-  const g = Math.round(a[1] + (b[1] - a[1]) * t);
-  const bl = Math.round(a[2] + (b[2] - a[2]) * t);
-  return `rgb(${r},${g},${bl})`;
+function lerpColor(a, b, t) {
+  return a.map((v, i) => Math.round(v + (b[i] - v) * t));
 }
 
-function colorAtTime(cls, t, state) {
+// Compute a class's current color ([r, g, b]) at simulated page-time t (ms). Animated
+// classes interpolate through the keyframe stops with respect to delay,
+// duration, and `alternate` ping-pong; non-animated classes hold static color.
+export function colorAtTime(cls, t, state) {
   const anim = state.animClasses[cls];
-  const staticColor = state.staticColors[cls] || '#fff';
-  if (!anim || state.keyframes.length === 0) return staticColor;
+  const own = parseHexColor(state.staticColors[cls] || '#fff');
+  if (!anim || state.keyframes.length === 0) return own;
+  const stops = state.keyframes.map((k) => ({ pct: k.pct, color: parseHexColor(k.color) }));
+  // The on-chain keyframes end at 90%. Where a 0% or 100% stop is missing, CSS uses the class's own
+  // colour; until 2026-12-25 the GIF held the 90% one, the background's, and lights went out.
+  if (stops[0].pct > 0) stops.unshift({ pct: 0, color: own });
+  if (stops[stops.length - 1].pct < 100) stops.push({ pct: 100, color: own });
 
   const localT = t - anim.delay;
-  if (localT < 0) return state.keyframes[0].color;
+  // animation-fill-mode: both → before delay, hold the 0% stop.
+  if (localT < 0) return stops[0].color;
 
   const dur = anim.dur || 1;
-  let phase;
-  if (anim.direction === 'alternate') {
-    const period = dur * 2;
-    const localMod = localT % period;
-    phase = localMod < dur ? localMod / dur : 1 - (localMod - dur) / dur;
-  } else {
-    phase = (localT % dur) / dur;
-  }
+  const turn = Math.floor(localT / dur);
+  let phase = (localT - turn * dur) / dur; // 0..1 within the active half-cycle
+  if (anim.direction === 'alternate' && turn % 2 === 1) phase = 1 - phase;
   const pct = phase * 100;
-  const stops = state.keyframes;
-  if (pct <= stops[0].pct) return stops[0].color;
-  if (pct >= stops[stops.length - 1].pct) return stops[stops.length - 1].color;
-  for (let i = 0; i < stops.length - 1; i++) {
-    if (stops[i].pct <= pct && pct < stops[i + 1].pct) {
-      if (anim.timing === 'steps') return stops[i].color;
-      const span = stops[i + 1].pct - stops[i].pct;
-      const frac = span > 0 ? (pct - stops[i].pct) / span : 0;
-      return lerpColor(stops[i].color, stops[i + 1].color, frac);
-    }
-  }
-  return stops[0].color;
+  const next = stops.findIndex((s) => s.pct > pct);
+  if (next < 0) return stops[stops.length - 1].color;
+  const a = stops[next - 1], b = stops[next];
+  if (anim.timing === 'steps') return a.color;
+  return lerpColor(a.color, b.color, (pct - a.pct) / (b.pct - a.pct));
 }
 
+// The glyph of one cell at height h, `timeMs` after loading, and whether it is a blade glyph (drawn
+// larger). In the parcel's own loop `c` counts the ROWS and `r` the columns (`gridEls[r+c*32]`), so names
+// copied from it swap the two: until 2026-12-25 that drew every GIF of a parcel with its antenna on with
+// its ground (height 0) transposed. tests/gif-matches-page.test.mjs holds this to the on-chain script.
+export function glyphAt(state, h, row, col, timeMs) {
+  const { charSet, mainSet, constants } = state;
+  const airship = 0.1 * timeMs;
+  const SEED = constants.SEED || 0;
+  const pick = (set, i) => decodeEntity(set[((i % set.length) + set.length) % set.length] ?? ' ');
+  if (constants.version === 'v0') {
+    if (h > 0) return { ch: pick(charSet, Math.floor(airship / (SEED > 6500 ? 30 : 1) + row + h)), blade: false };
+    return { ch: pick(mainSet, Math.floor(SEED < 8000 ? airship / 1000 + 0.05 * row + 0.005 * col : airship / 2 + 0.05 * row)), blade: false };
+  }
+  if (h > 0) {
+    const i = Math.floor(airship * 0.15 - h) % charSet.length;
+    // Strict > mirrors the on-chain test: the first blade glyph stays base-size.
+    return { ch: pick(charSet, i), blade: i > state.coreCharsetLength };
+  }
+  // Antenna on: rings that depend on the cell. Off: one glyph for the whole parcel.
+  const m1 = constants.ANTENNA > 0
+    ? Math.hypot(col - row, row - 15.5) + airship * 0.05 * SEED * 0.00045
+    : Math.floor((airship * state.drive) % charSet.length);
+  return { ch: pick(mainSet, Math.abs(Math.floor(m1))), blade: false };
+}
+
+// Paint one frame onto ctx. timeMs is the simulated time-since-page-load that
+// drives CSS keyframe progress; airship grows from that (0.1 * ms per the
+// on-chain terraLoop). caller sizes the canvas.
+//
+// Geometry matches the on-chain iframe: 388×560 outer box with 24px padding,
+// 32 cells × 16px tall (height fits exactly), columns spaced inside the
+// remaining content width. Font size is the parcel's on-chain .r font-size
+// (per-biome, 9–26px) scaled to the canvas cell, NOT a fixed 14px.
 export function renderFrame(ctx, state, heightmap, timeMs, opts = {}) {
   const width = opts.width || ctx.canvas.width;
   const height = opts.height || ctx.canvas.height;
+  // Match iframe layout: scale the 24/388 padding ratio + baseFontPx/16 font
+  // ratio to whatever canvas we're given, so cell geometry matches the iframe.
   const padX = (opts.padding != null ? opts.padding : 24) * (width / 388);
   const padY = (opts.padding != null ? opts.padding : 24) * (height / 560);
   const gridW = width - 2 * padX;
   const gridH = height - 2 * padY;
   const cellW = gridW / 32;
   const cellH = gridH / 32;
+  // On-chain rows are a constant 16px; the .r font-size varies per biome. Scale
+  // that ratio to our cell so block/shade glyphs fill the cell the same way they
+  // do on-chain — assuming 14px here under-sized every other biome and opened gaps.
   const fontPx = Math.max(6, Math.round(cellH * ((state.baseFontPx || 14) / 16)));
   const weight = state.isBold ? 'bold ' : '';
 
@@ -468,73 +588,41 @@ export function renderFrame(ctx, state, heightmap, timeMs, opts = {}) {
   ctx.font = `${weight}${fontPx}px ${state.fontFamilyCss}`;
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'center';
+  // Force the browser to actually parse the font string before we start
+  // drawing — measureText triggers the font load + selection pipeline that
+  // ctx.fillText otherwise defers, which can make the first frame fall back
+  // to monospace even when the FontFace is registered.
   ctx.measureText('█');
 
+  // The on-chain terraLoop renders glyphs at TWO sizes: BIOMECODE/core glyphs use
+  // the biome font-size, but any glyph whose charSet index lands past the core
+  // (the blade — block/shade chars) is bumped to a fixed 22px (18px for origin).
+  // That bump is load-bearing: at 22px the block/shade glyph overflows its 16px
+  // cell, so it both tiles seamlessly (no column gaps) AND renders its perforated
+  // pattern at a coarse, legible scale. Drawing the blade at the base biome size
+  // instead makes it look solid/dense and leaves thin gaps between columns. We
+  // mirror the bump, scaled to the canvas cell the same way as the base size.
   const isOrigin = state.constants.MODE === 3 || state.constants.MODE === 4;
   const baseFont = `${weight}${fontPx}px ${state.fontFamilyCss}`;
   const bladeFontPx = Math.max(6, Math.round(cellH * ((isOrigin ? 18 : 22) / 16)));
   const bladeFont = `${weight}${bladeFontPx}px ${state.fontFamilyCss}`;
 
-  const airship = 0.1 * timeMs;
-  const charSetLen = state.charSet.length;
-  const mainSetLen = state.mainSet.length;
-  const SEED = state.constants.SEED || 0;
-  const isV0 = state.constants.version === 'v0';
-  const v0SpeedFac = isV0 && SEED > 6500 ? 30 : 1;
-  const v0HighSeedH0 = isV0 && SEED >= 8000;
-
+  // Cache per-class color so we don't recompute it 1024×.
   const classColors = {};
-  for (const cls of HEIGHT_TO_CLASS) {
-    if (classColors[cls] == null) classColors[cls] = colorAtTime(cls, timeMs, state);
-  }
-  classColors.j = state.staticColors.j || state.bg || '#000';
+  for (const cls of HEIGHT_TO_CLASS) classColors[cls] = `rgb(${colorAtTime(cls, timeMs, state)})`;
 
-  const heightChars = new Array(10);
-  const heightFonts = new Array(10);
-  if (!isV0) {
-    for (let h = 1; h < 10; h++) {
-      let idx = Math.floor(airship * 0.15 - h) % charSetLen;
-      if (idx < 0) idx += charSetLen;
-      heightChars[h] = decodeEntity(state.charSet[idx] ?? ' ');
-      heightFonts[h] = idx > state.coreCharsetLength ? bladeFont : baseFont;
-    }
-  }
-
+  // ctx.font switches between base and blade size per cell; track the current
+  // value so we only re-set it when it changes (each set re-parses the string).
   let curFont = baseFont;
-  for (let r = 0; r < 32; r++) {
-    for (let c = 0; c < 32; c++) {
-      const h = heightmap.charCodeAt(r * 32 + c) - 48;
+  for (let row = 0; row < 32; row++) {
+    for (let col = 0; col < 32; col++) {
+      const h = heightmap.charCodeAt(row * 32 + col) - 48;
       if (h < 0 || h >= 9) continue; // 9 is an empty cell on-chain
-      const cls = HEIGHT_TO_CLASS[h] || 'a';
-      const color = classColors[cls] || '#fff';
-      let ch;
-      let cellFont = baseFont;
-      if (isV0) {
-        if (h === 0) {
-          const idxRaw = v0HighSeedH0
-            ? Math.floor(airship / 2 + 0.05 * r)
-            : Math.floor(airship / 1000 + 0.05 * r + 0.005 * c);
-          const len = Math.max(1, mainSetLen);
-          const idx = ((idxRaw % len) + len) % len;
-          ch = decodeEntity(state.mainSet[idx] ?? ' ');
-        } else {
-          const len = Math.max(1, charSetLen);
-          const idx = ((Math.floor(airship / v0SpeedFac + r + h) % len) + len) % len;
-          ch = decodeEntity(state.charSet[idx] ?? ' ');
-        }
-      } else if (h === 0) {
-        const m1 = state.constants.ANTENNA === 0
-          ? Math.floor((airship * state.drive) % Math.max(1, charSetLen))
-          : Math.hypot(r - c, c - 15.5) + airship * 0.05 * SEED * 0.00045;
-        const idx = Math.abs(Math.floor(m1)) % Math.max(1, mainSetLen);
-        ch = decodeEntity(state.mainSet[idx] ?? ' ');
-      } else {
-        ch = heightChars[h];
-        cellFont = heightFonts[h];
-      }
+      const { ch, blade } = glyphAt(state, h, row, col, timeMs);
+      const cellFont = blade ? bladeFont : baseFont;
       if (cellFont !== curFont) { ctx.font = cellFont; curFont = cellFont; }
-      ctx.fillStyle = color;
-      ctx.fillText(ch, padX + c * cellW + cellW / 2, padY + r * cellH + cellH / 2);
+      ctx.fillStyle = classColors[HEIGHT_TO_CLASS[h]];
+      ctx.fillText(ch, padX + col * cellW + cellW / 2, padY + row * cellH + cellH / 2);
     }
   }
 }
